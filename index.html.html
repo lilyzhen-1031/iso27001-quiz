@@ -1,0 +1,2276 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ISO/IEC 27001 模擬測驗系統｜PECB 主導稽核員</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', '"Inter"', 'system-ui', 'sans-serif'],
+                        display: ['"Inter"', '"Noto Sans TC"', 'system-ui', 'sans-serif']
+                    },
+                    colors: {
+                        misty: {
+                            50: '#f5f8fb',
+                            100: '#eaf0f6',
+                            200: '#d3e0ec',
+                            300: '#b0c6dc',
+                            400: '#84a6c7',
+                            500: '#5f87b0',
+                            600: '#496d94',
+                            700: '#3c5878',
+                            800: '#344b65',
+                            900: '#2e4055'
+                        }
+                    },
+                    boxShadow: {
+                        glass: '0 18px 45px -15px rgba(46, 64, 85, 0.14)',
+                        pill: '0 10px 24px -8px rgba(52, 75, 101, 0.35)'
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            font-family: 'Noto Sans TC', 'Inter', system-ui, sans-serif;
+            background: radial-gradient(circle at 12% 10%, #e7eff7 0%, #f5f8fb 45%, #e6eef7 100%);
+            color: #2e4055;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+        }
+
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-enter {
+            animation: fadeSlideUp 0.28s ease-out forwards;
+        }
+
+        @keyframes floatSlow {
+            0%, 100% {
+                transform: translateY(-6px);
+            }
+            50% {
+                transform: translateY(6px);
+            }
+        }
+
+        .animate-float-slow {
+            animation: floatSlow 6s ease-in-out infinite;
+        }
+
+        input[type="range"].misty-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 7px;
+            border-radius: 999px;
+            background: #d3e0ec;
+            outline: none;
+        }
+
+        input[type="range"].misty-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #496d94;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(46, 64, 85, 0.25);
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen text-misty-900">
+
+    <!-- 最上方醒目「測驗」置頂列 -->
+    <div id="topQuizBanner" class="w-full bg-misty-900 text-white text-xs sm:text-sm border-b border-misty-800 sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <span class="px-2.5 py-0.5 rounded-full bg-misty-500 text-white text-xs font-extrabold tracking-wide shrink-0">
+                    測驗
+                </span>
+                <span class="font-bold truncate">ISO/IEC 27001 模擬測驗系統</span>
+                <span class="hidden md:inline text-misty-300 text-xs">・單選 / 多選 / 排序 / 填空 四大題型完整支援</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="btnBannerEnterQuiz" type="button" onclick="startQuizSession()" class="px-3 py-1 rounded-lg bg-white text-misty-900 hover:bg-misty-100 text-xs font-extrabold transition flex items-center gap-1 shadow-sm">
+                    <span>進入測驗</span>
+                    <span aria-hidden="true">→</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 頂部主導覽列 -->
+    <header class="z-30 border-b border-white/75 bg-white/75 backdrop-blur-xl">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 flex-wrap">
+                <div class="flex items-center gap-3 cursor-pointer" onclick="goHomeSetup()">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-misty-500 to-misty-800 text-white flex items-center justify-center shadow-pill shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-misty-900 text-base sm:text-lg tracking-tight">ISO/IEC 27001 模擬測驗系統</span>
+                            <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-misty-200/80 text-misty-800 border border-misty-300/60">
+                                PECB 主導稽核員
+                            </span>
+                        </div>
+                        <p class="text-xs text-misty-600 hidden sm:block">支援 JSON 題庫自由匯入・單選・多選・排序・填空・錯題強化</p>
+                    </div>
+                </div>
+
+                <!-- 導覽列「測驗」快捷按鈕 -->
+                <button id="btnTopQuickQuiz" type="button" onclick="startQuizSession()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-misty-600 to-misty-800 hover:from-misty-700 hover:to-misty-900 text-white text-xs sm:text-sm font-bold shadow-pill transition flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.347a1.125 1.125 0 010 1.972l-11.54 6.347a1.125 1.125 0 01-1.667-.986V5.653z" />
+                    </svg>
+                    <span>測驗</span>
+                </button>
+            </div>
+
+            <!-- 右側狀態與操作按鈕 -->
+            <div class="flex items-center gap-2 sm:gap-2.5">
+                <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-misty-100/90 border border-misty-200 text-xs font-semibold text-misty-800">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span>已載入題庫：<strong id="headerBankCount" class="font-display text-misty-900">0</strong> 題</span>
+                </div>
+
+                <button type="button" onclick="downloadSampleJson()" class="px-3 py-2 rounded-xl bg-white/90 hover:bg-misty-100 text-misty-800 text-xs font-semibold border border-misty-200/90 shadow-sm transition flex items-center gap-1.5" title="下載含單選、多選、排序、填空四種題型的標準 JSON 範本">
+                    <svg class="w-4 h-4 text-misty-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                    </svg>
+                    <span class="hidden sm:inline">範例 JSON</span>
+                </button>
+
+                <button id="btnHeaderHome" type="button" onclick="goHomeSetup()" class="hidden px-3.5 py-2 rounded-xl bg-misty-600 hover:bg-misty-700 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75" />
+                    </svg>
+                    <span>題庫與出題設定</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 系統訊息提示列 -->
+    <div id="toastBanner" class="hidden max-w-6xl w-full mx-auto px-4 sm:px-6 pt-3 z-30">
+        <div id="toastInner" class="px-4 py-2.5 rounded-2xl border text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 shadow-sm bg-white/95 border-misty-300 text-misty-900">
+            <span id="toastMessage">提示訊息</span>
+            <button type="button" onclick="hideToast()" class="text-misty-500 hover:text-misty-800 font-bold px-1.5">✕</button>
+        </div>
+    </div>
+
+    <!-- 主容器 -->
+    <main class="relative z-10 flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-7">
+
+        <!-- =========================================================
+             視圖一：BENTO 儀表板與題庫設定首頁 (viewSetup)
+             ========================================================= -->
+        <div id="viewSetup" class="space-y-6 animate-enter">
+
+            <!-- 頂部視覺橫幅 Hero Card -->
+            <section class="glass-card rounded-3xl p-6 sm:p-8 shadow-glass relative overflow-hidden">
+                <div class="hidden lg:flex items-center justify-center absolute right-8 top-1/2 -translate-y-1/2 w-48 h-48 pointer-events-none opacity-90 animate-float-slow">
+                    <svg viewBox="0 0 200 200" class="w-full h-full">
+                        <defs>
+                            <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#84a6c7" stop-opacity="0.45" />
+                                <stop offset="100%" stop-color="#3c5878" stop-opacity="0.22" />
+                            </linearGradient>
+                        </defs>
+                        <circle cx="100" cy="100" r="82" fill="none" stroke="#84a6c7" stroke-opacity="0.3" stroke-dasharray="6 6" stroke-width="2" />
+                        <path d="M100 28 L156 50 V98 C156 136 132 162 100 174 C68 162 44 136 44 98 V50 Z" fill="url(#shieldGrad)" stroke="#496d94" stroke-width="2.5" />
+                        <path d="M76 102 L93 119 L126 84" fill="none" stroke="#344b65" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </div>
+
+                <div class="max-w-3xl relative z-10">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-misty-200/75 text-misty-800 text-xs font-bold mb-3">
+                        <span>測驗模擬中心</span>
+                        <span>・</span>
+                        <span>ISO/IEC 27001:2022 資訊安全管理系統</span>
+                    </div>
+
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-misty-900 tracking-tight leading-snug">
+                        ISO/IEC 27001 模擬測驗系統
+                    </h1>
+                    <p class="text-sm sm:text-[15px] text-misty-700 mt-2 leading-relaxed">
+                        完整支援 <strong>單選題、多選題、表格配對題、排序題、填空題</strong> 五大題型！可匯入您的 <code class="px-1.5 py-0.5 rounded bg-misty-100 text-misty-800 font-semibold">.json</code> 題庫，並自由選擇題號區間、題型篩選、隨機抽題與錯題本強化。
+                    </p>
+
+                    <!-- 頂端快捷測驗啟動列 -->
+                    <div class="mt-4 p-3.5 rounded-2xl bg-white/90 border border-misty-200/90 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+                        <div class="flex flex-wrap items-center gap-2 text-xs text-misty-700">
+                            <span class="font-bold text-misty-900">測驗快速啟動：</span>
+                            <span id="quickSummaryText" class="px-2.5 py-1 rounded-lg bg-misty-100 text-misty-800 font-semibold">
+                                第 1 ～ 8 題・即時練習模式
+                            </span>
+                        </div>
+                        <button type="button" onclick="startQuizSession()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-misty-600 to-misty-800 hover:from-misty-700 hover:to-misty-900 text-white text-xs sm:text-sm font-bold shadow-pill transition flex items-center gap-1.5">
+                            <span>開始測驗</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- 數據摘要膠囊列 -->
+                    <div class="mt-4 grid grid-cols-3 gap-3 max-w-xl">
+                        <div class="rounded-2xl bg-white/80 border border-misty-200/80 p-3">
+                            <div class="text-[11px] font-semibold text-misty-600">目前題庫總數</div>
+                            <div id="statTotalBank" class="text-xl sm:text-2xl font-extrabold font-display text-misty-900 mt-0.5">0</div>
+                        </div>
+                        <div class="rounded-2xl bg-white/80 border border-misty-200/80 p-3">
+                            <div class="text-[11px] font-semibold text-misty-600">累積錯題數</div>
+                            <div id="statMistakeCount" class="text-xl sm:text-2xl font-extrabold font-display text-rose-700 mt-0.5">0</div>
+                        </div>
+                        <div class="rounded-2xl bg-white/80 border border-misty-200/80 p-3">
+                            <div class="text-[11px] font-semibold text-misty-600">歷史平均正確率</div>
+                            <div id="statAvgAccuracy" class="text-xl sm:text-2xl font-extrabold font-display text-misty-800 mt-0.5">--</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 雙欄 Bento 設定區 -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                <!-- 左欄：JSON 題庫管理卡片 (5 cols) -->
+                <section class="lg:col-span-5 glass-card rounded-3xl p-6 shadow-glass flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <h2 class="text-base sm:text-lg font-bold text-misty-900 flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-xl bg-misty-200 text-misty-800 flex items-center justify-center text-xs font-extrabold">1</span>
+                                <span>題庫來源與 JSON 匯入</span>
+                            </h2>
+                            <span id="bankSourceBadge" class="px-2.5 py-1 rounded-full bg-misty-100 text-misty-700 text-[11px] font-bold truncate max-w-[160px]">
+                                內建範例題庫
+                            </span>
+                        </div>
+
+                        <p class="text-xs text-misty-600 leading-relaxed mb-4">
+                            支援標準題庫 JSON 陣列或含 <code class="px-1 py-0.5 rounded bg-misty-100">questions</code> 鍵的物件格式。匯入後會自動儲存於瀏覽器本機。
+                        </p>
+
+                        <!-- 拖放 / 點擊上傳區 -->
+                        <label for="jsonFileInput" id="dropZone" class="block cursor-pointer rounded-2xl border-2 border-dashed border-misty-300 hover:border-misty-500 bg-white/75 hover:bg-misty-50/90 p-5 text-center transition">
+                            <input id="jsonFileInput" type="file" accept=".json,application/json" class="hidden" onchange="handleJsonFileUpload(event)">
+                            <div class="w-10 h-10 rounded-2xl bg-misty-100 text-misty-700 mx-auto flex items-center justify-center mb-2">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
+                                </svg>
+                            </div>
+                            <div class="text-xs sm:text-sm font-bold text-misty-900">點擊選擇或拖曳 .json 題庫檔</div>
+                            <div class="text-[11px] text-misty-500 mt-1">支援單選、多選、表格配對、排序與填空五大題型</div>
+                        </label>
+
+                        <!-- 四大題型分佈徽章 -->
+                        <div class="mt-4">
+                            <div class="text-[11px] font-bold text-misty-600 mb-1.5">目前題庫題型分佈：</div>
+                            <div id="bankTypeBreakdown" class="flex flex-wrap gap-2"></div>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 pt-4 border-t border-misty-200/70 flex flex-wrap items-center justify-between gap-2">
+                        <button type="button" onclick="resetToDefaultBank()" class="px-3 py-2 rounded-xl bg-misty-100 hover:bg-misty-200 text-misty-800 text-xs font-bold transition">
+                            還原內建範例題庫
+                        </button>
+                        <button type="button" onclick="clearMistakes()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
+                            清空錯題紀錄
+                        </button>
+                    </div>
+                </section>
+
+                <!-- 右欄：出題範圍與作答模式設定 (7 cols) -->
+                <section class="lg:col-span-7 glass-card rounded-3xl p-6 shadow-glass flex flex-col justify-between">
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between gap-2">
+                            <h2 class="text-base sm:text-lg font-bold text-misty-900 flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-xl bg-misty-200 text-misty-800 flex items-center justify-center text-xs font-extrabold">2</span>
+                                <span>測驗出題與作答模式</span>
+                            </h2>
+                            <span class="text-xs font-semibold text-misty-600">設定後可直接點「開始測驗」</span>
+                        </div>
+
+                        <!-- 題型篩選器（新增：可單獨練單選、多選、排序、填空或全部題型） -->
+                        <div class="p-3.5 rounded-2xl bg-white/80 border border-misty-200/80">
+                            <div class="text-xs font-bold text-misty-800 mb-2">練習題型篩選</div>
+                            <div class="flex flex-wrap gap-1.5" id="typeFilterGroup">
+                                <button type="button" data-filter="all" onclick="setTypeFilter('all')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-misty-700 text-white transition">全部題型</button>
+                                <button type="button" data-filter="single" onclick="setTypeFilter('single')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-misty-100 text-misty-800 hover:bg-misty-200 transition">單選題</button>
+                                <button type="button" data-filter="multiple" onclick="setTypeFilter('multiple')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-misty-100 text-misty-800 hover:bg-misty-200 transition">多選題</button>
+                                <button type="button" data-filter="match" onclick="setTypeFilter('match')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-misty-100 text-misty-800 hover:bg-misty-200 transition">配對題</button>
+                                <button type="button" data-filter="order" onclick="setTypeFilter('order')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-misty-100 text-misty-800 hover:bg-misty-200 transition">排序題</button>
+                                <button type="button" data-filter="fill" onclick="setTypeFilter('fill')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-misty-100 text-misty-800 hover:bg-misty-200 transition">填空題</button>
+                            </div>
+                        </div>
+
+                        <!-- 出題模式三選一 -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <button id="modeCardRange" type="button" onclick="selectPracticeMode('range')" class="p-3.5 rounded-2xl border-2 border-misty-600 bg-misty-100/80 text-left transition shadow-sm">
+                                <div class="text-xs font-extrabold text-misty-900">題號區間練習</div>
+                                <div class="text-[11px] text-misty-600 mt-0.5">自訂起訖題號與順序</div>
+                            </button>
+                            <button id="modeCardRandom" type="button" onclick="selectPracticeMode('random')" class="p-3.5 rounded-2xl border-2 border-misty-200 bg-white/80 hover:border-misty-400 text-left transition">
+                                <div class="text-xs font-extrabold text-misty-900">隨機抽題</div>
+                                <div class="text-[11px] text-misty-600 mt-0.5">自選題數或全題庫打亂</div>
+                            </button>
+                            <button id="modeCardMistake" type="button" onclick="selectPracticeMode('mistake')" class="p-3.5 rounded-2xl border-2 border-misty-200 bg-white/80 hover:border-misty-400 text-left transition">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-extrabold text-misty-900">錯題本強化</span>
+                                    <span id="badgeModeMistake" class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[11px] font-extrabold">0</span>
+                                </div>
+                                <div class="text-[11px] text-misty-600 mt-0.5">針對答錯題目重練</div>
+                            </button>
+                        </div>
+
+                        <!-- 面板 A：題號區間設定 -->
+                        <div id="panelRangeConfig" class="p-4 rounded-2xl bg-white/80 border border-misty-200/80 space-y-3.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-xs font-bold text-misty-800">
+                                    起訖題號（共 <span id="rangeMaxLabel" class="font-display">0</span> 題，已選 <strong id="rangeCountPreview" class="text-misty-900">0</strong> 題）
+                                </span>
+                                <div class="inline-flex rounded-xl bg-misty-100 p-0.5 border border-misty-200">
+                                    <button id="btnOrderSeq" type="button" onclick="setRangeShuffle(false)" class="px-3 py-1 rounded-lg text-xs font-bold bg-misty-600 text-white transition">依序</button>
+                                    <button id="btnOrderShuf" type="button" onclick="setRangeShuffle(true)" class="px-3 py-1 rounded-lg text-xs font-semibold text-misty-600 hover:text-misty-900 transition">打亂</button>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-misty-600 mb-1">起始題號</label>
+                                    <input id="inputRangeStart" type="number" min="1" value="1" onchange="syncRangeInputs('start')" class="w-full px-3 py-2 rounded-xl border border-misty-300 bg-white text-sm font-bold text-misty-900">
+                                    <input id="sliderRangeStart" type="range" min="1" value="1" oninput="syncRangeSliders('start')" class="misty-slider w-full mt-2">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-misty-600 mb-1">結束題號</label>
+                                    <input id="inputRangeEnd" type="number" min="1" value="8" onchange="syncRangeInputs('end')" class="w-full px-3 py-2 rounded-xl border border-misty-300 bg-white text-sm font-bold text-misty-900">
+                                    <input id="sliderRangeEnd" type="range" min="1" value="8" oninput="syncRangeSliders('end')" class="misty-slider w-full mt-2">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 面板 B：隨機抽題設定 -->
+                        <div id="panelRandomConfig" class="hidden p-4 rounded-2xl bg-white/80 border border-misty-200/80 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <label for="inputRandomCount" class="text-xs font-bold text-misty-800">
+                                    抽題數量（上限 <span id="randomMaxLabel" class="font-display">0</span> 題）
+                                </label>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" onclick="setRandomCount(10)" class="px-2.5 py-1 rounded-lg bg-misty-100 hover:bg-misty-200 text-xs font-bold text-misty-800">10 題</button>
+                                    <button type="button" onclick="setRandomCount(30)" class="px-2.5 py-1 rounded-lg bg-misty-100 hover:bg-misty-200 text-xs font-bold text-misty-800">30 題</button>
+                                    <button type="button" onclick="setRandomCount(50)" class="px-2.5 py-1 rounded-lg bg-misty-100 hover:bg-misty-200 text-xs font-bold text-misty-800">50 題</button>
+                                    <button type="button" onclick="setRandomCount('all')" class="px-2.5 py-1 rounded-lg bg-misty-100 hover:bg-misty-200 text-xs font-bold text-misty-800">全部</button>
+                                </div>
+                            </div>
+                            <input id="inputRandomCount" type="number" min="1" value="8" oninput="updateQuickSummaryText()" class="w-full px-3 py-2 rounded-xl border border-misty-300 bg-white text-sm font-bold text-misty-900">
+                        </div>
+
+                        <!-- 面板 C：錯題本說明 -->
+                        <div id="panelMistakeConfig" class="hidden p-4 rounded-2xl bg-rose-50/70 border border-rose-200/80 text-xs text-rose-900">
+                            目前錯題本共有 <strong id="mistakePanelCount" class="font-display">0</strong> 題待複習。作答正確後可自動或手動移除錯題。
+                        </div>
+
+                        <!-- 作答回饋型態 -->
+                        <div>
+                            <div class="text-xs font-bold text-misty-800 mb-2">作答回饋模式</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <button id="styleCardInstant" type="button" onclick="selectExamStyle('instant')" class="p-3 rounded-2xl border-2 border-misty-600 bg-misty-100/80 flex items-center gap-3 text-left transition shadow-sm">
+                                    <div class="w-8 h-8 rounded-xl bg-misty-600 text-white flex items-center justify-center font-bold text-xs shrink-0">即</div>
+                                    <div>
+                                        <div class="text-xs font-extrabold text-misty-900">即時練習模式</div>
+                                        <div class="text-[11px] text-misty-600">作答立即顯示對錯與標準解析</div>
+                                    </div>
+                                </button>
+                                <button id="styleCardExam" type="button" onclick="selectExamStyle('exam')" class="p-3 rounded-2xl border-2 border-misty-200 bg-white/80 hover:border-misty-400 flex items-center gap-3 text-left transition">
+                                    <div class="w-8 h-8 rounded-xl bg-misty-200 text-misty-800 flex items-center justify-center font-bold text-xs shrink-0">模</div>
+                                    <div>
+                                        <div class="text-xs font-extrabold text-misty-900">全真模擬考模式</div>
+                                        <div class="text-[11px] text-misty-600">交卷後統一計分與逐題檢討</div>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 啟動測驗主按鈕 -->
+                    <div class="mt-6 pt-4 border-t border-misty-200/70">
+                        <button type="button" onclick="startQuizSession()" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-misty-600 to-misty-800 hover:from-misty-700 hover:to-misty-900 text-white font-bold text-sm sm:text-base shadow-pill transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                            <span>開始進行模擬測驗</span>
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                            </svg>
+                        </button>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             視圖二：測驗進行畫面 (viewQuiz)
+             ========================================================= -->
+        <div id="viewQuiz" class="hidden space-y-5 animate-enter">
+
+            <!-- 測驗頂部資訊與進度條 -->
+            <section class="glass-card rounded-3xl p-4 sm:p-5 shadow-glass">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                    <div class="flex items-center gap-2.5 flex-wrap">
+                        <span class="px-2.5 py-1 rounded-lg bg-misty-800 text-white text-xs font-extrabold">測驗中</span>
+                        <span id="quizModeBadge" class="px-2.5 py-1 rounded-lg bg-misty-100 text-misty-800 text-xs font-bold">即時練習模式</span>
+                        <span class="text-xs sm:text-sm font-bold text-misty-900">
+                            第 <span id="quizCurrentIndexText" class="font-display">1</span> / <span id="quizTotalCountText" class="font-display">0</span> 題
+                        </span>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <div class="px-3 py-1 rounded-xl bg-white/90 border border-misty-200 text-xs font-bold text-misty-800">
+                            已作答：<span id="quizAnsweredCount" class="font-display">0</span>
+                        </div>
+                        <div class="px-3 py-1 rounded-xl bg-misty-100 border border-misty-200 text-xs font-extrabold font-display text-misty-900">
+                            ⏱ <span id="quizTimerText">00:00</span>
+                        </div>
+                        <button type="button" onclick="finishQuizSession()" class="px-3.5 py-1.5 rounded-xl bg-misty-800 hover:bg-misty-900 text-white text-xs font-bold shadow-sm transition">
+                            交卷結算
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 進度條 -->
+                <div class="w-full h-2.5 rounded-full bg-misty-200/80 overflow-hidden">
+                    <div id="quizProgressBar" class="h-full bg-gradient-to-r from-misty-500 to-misty-800 transition-all duration-300" style="width: 0%;"></div>
+                </div>
+
+                <!-- 題號跳轉列 -->
+                <div id="questionPalette" class="flex flex-wrap gap-1.5 mt-3.5 pt-3 border-t border-misty-200/70"></div>
+            </section>
+
+            <!-- 題目作答卡片 -->
+            <section class="glass-card rounded-3xl p-6 sm:p-8 shadow-glass">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div class="flex items-center gap-2">
+                        <span id="qOrigNoBadge" class="px-2.5 py-1 rounded-lg bg-misty-200/80 text-misty-900 text-xs font-extrabold">題號 #1</span>
+                        <span id="qTypeBadge" class="px-2.5 py-1 rounded-lg bg-misty-100 text-misty-700 text-xs font-bold">單選題</span>
+                        <span id="qClauseBadge" class="px-2.5 py-1 rounded-lg bg-white/90 border border-misty-200 text-misty-600 text-xs font-semibold">條款 6.1</span>
+                    </div>
+                    <button id="btnToggleBookmark" type="button" onclick="toggleCurrentBookmark()" class="px-3 py-1 rounded-xl border border-misty-200 bg-white/80 hover:bg-misty-100 text-xs font-bold text-misty-700 transition">
+                        ☆ 標記錯題本
+                    </button>
+                </div>
+
+                <h2 id="qStemText" class="text-base sm:text-lg font-bold text-misty-900 leading-relaxed mb-5 whitespace-pre-line"></h2>
+
+                <!-- 選項 / 排序 / 填空互動區 -->
+                <div id="qOptionsContainer" class="space-y-3"></div>
+
+                <!-- 填空詞彙庫（有 bank 詞庫時顯示） -->
+                <div id="qDragBankContainer" class="hidden mt-4 p-4 rounded-2xl bg-misty-50 border border-misty-200">
+                    <div class="text-xs font-bold text-misty-700 mb-2">點選或拖曳下方詞彙填入空格（再點一次空格可清除）：</div>
+                    <div id="qDragBankChips" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <!-- 即時解析面板 -->
+                <div id="qExplanationBox" class="hidden mt-6 p-4 sm:p-5 rounded-2xl border transition">
+                    <div id="qExplanationHeader" class="text-sm font-extrabold mb-1.5"></div>
+                    <p id="qExplanationBody" class="text-xs sm:text-sm text-misty-800 leading-relaxed whitespace-pre-line"></p>
+                </div>
+
+                <!-- 上一題 / 下一題控制列 -->
+                <div class="mt-7 pt-5 border-t border-misty-200/80 flex items-center justify-between gap-3">
+                    <button id="btnPrevQuestion" type="button" onclick="prevQuestion()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-misty-100 text-misty-800 border border-misty-300 text-xs sm:text-sm font-bold transition disabled:opacity-40">
+                        ← 上一題
+                    </button>
+
+                    <div class="flex items-center gap-2.5">
+                        <button id="btnConfirmAnswer" type="button" onclick="submitCurrentAnswer()" class="px-5 py-2.5 rounded-xl bg-misty-600 hover:bg-misty-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+                            確認作答
+                        </button>
+                        <button id="btnNextQuestion" type="button" onclick="nextQuestion()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-misty-600 to-misty-800 hover:from-misty-700 hover:to-misty-900 text-white text-xs sm:text-sm font-bold shadow-pill transition">
+                            下一題 →
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- =========================================================
+             視圖三：測驗結果與錯題檢討頁 (viewResult)
+             ========================================================= -->
+        <div id="viewResult" class="hidden space-y-6 animate-enter">
+            <section class="glass-card rounded-3xl p-6 sm:p-8 shadow-glass text-center">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-misty-200/80 text-misty-800 text-xs font-bold mb-2">
+                    測驗成績結算
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-misty-900">
+                    正確率 <span id="resAccuracyText" class="font-display text-misty-700">0%</span>
+                </h2>
+                <p id="resSummarySubtext" class="text-xs sm:text-sm text-misty-600 mt-1.5">
+                    答對 0 / 0 題・作答耗時 00:00
+                </p>
+
+                <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+                    <button type="button" onclick="startQuizSession()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-misty-600 to-misty-800 hover:from-misty-700 hover:to-misty-900 text-white text-xs sm:text-sm font-bold shadow-pill transition">
+                        再測驗一次
+                    </button>
+                    <button type="button" onclick="practiceWrongQuestions()" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold transition">
+                        重練本次錯題
+                    </button>
+                    <button type="button" onclick="goHomeSetup()" class="px-5 py-2.5 rounded-xl bg-white hover:bg-misty-100 text-misty-800 border border-misty-300 text-xs sm:text-sm font-bold transition">
+                        返回出題設定
+                    </button>
+                </div>
+            </section>
+
+            <!-- 逐題檢討清單 -->
+            <section id="resultReviewList" class="space-y-4"></section>
+        </div>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="relative z-10 w-full max-w-6xl mx-auto px-4 py-5 text-center text-xs text-misty-600">
+        ISO/IEC 27001 模擬測驗系統（PECB 主導稽核員）｜溫潤霧霾藍護眼介面・支援單選、多選、表格配對、排序、填空五大題型
+    </footer>
+
+    <script>
+        // =========================================================
+        // 內建範例題庫（涵蓋 單選、多選、排序、填空 四大題型）
+        // =========================================================
+        const DEFAULT_QUESTION_BANK = [
+            {
+                id: 'iso27001-001',
+                origNo: 1,
+                type: 'single',
+                clause: '條款 6.1.2',
+                stem: '根據 ISO/IEC 27001 資訊安全風險評鑑要求，組織在建立資訊安全風險準則時，應考量下列哪一項核心要素？',
+                options: [
+                    'A. 僅需考量系統硬體採購成本與廠商折扣幅度',
+                    'B. 資訊安全觀點下與資訊外洩、完整性喪失及可用性中斷相關之衝擊與可能性準則',
+                    'C. 僅由外部稽核員單方面決定風險可接受門檻',
+                    'D. 忽略法令遵循與合約要求，僅依據員工個人偏好評估'
+                ],
+                answer: [1],
+                explanation: 'ISO/IEC 27001 第 6.1.2 條指出，組織必須定義資訊安全風險準則，包含風險可接受準則與執行風險評鑑之準則，並考量機密性（外洩）、完整性及可用性相關的衝擊與可能性。'
+            },
+            {
+                id: 'iso27001-002',
+                origNo: 2,
+                type: 'multiple',
+                clause: '條款 9.2',
+                stem: '關於 ISO/IEC 27001 內部稽核（Internal Audit），下列哪些敘述正確？（多選）',
+                options: [
+                    'A. 內部稽核應提供資訊，說明 ISMS 是否符合組織自身要求及 ISO/IEC 27001 要求',
+                    'B. 稽核員的選擇與稽核的執行應確保稽核過程的客觀性與公正性',
+                    'C. 稽核人員可以稽核自己日常負責且無獨立監督的作業項目',
+                    'D. 相關稽核結果應報告給相關管理階層'
+                ],
+                answer: [0, 1, 3],
+                explanation: '依據條款 9.2，內部稽核須評估符合性與有效實施，確保稽核員客觀公正（不得稽核自身工作），並將結果報告管理階層。'
+            },
+            {
+                id: 'iso27001-003',
+                origNo: 3,
+                type: 'order',
+                clause: '條款 6.1 / 8.2 / 9.3',
+                stem: '請依照 ISO/IEC 27001:2022 資訊安全風險管理活動在標準中出現的先後順序進行排列：',
+                drag: {
+                    mode: 'order',
+                    prompt: '請將下列風險管理活動依正確先後順序由上而下排列：',
+                    correct_order: [
+                        '建立並維護資訊安全風險準則',
+                        '識別規劃資訊安全管理系統時需要考量的風險',
+                        '評估若風險實現時可能產生的潛在後果',
+                        '選擇適當的風險處理選項',
+                        '在規劃的期間內執行資訊安全風險評鑑',
+                        '在管理階層審查中考量風險評鑑結果與風險處理計畫的狀態'
+                    ]
+                },
+                answer: [
+                    '建立並維護資訊安全風險準則',
+                    '識別規劃資訊安全管理系統時需要考量的風險',
+                    '評估若風險實現時可能產生的潛在後果',
+                    '選擇適當的風險處理選項',
+                    '在規劃的期間內執行資訊安全風險評鑑',
+                    '在管理階層審查中考量風險評鑑結果與風險處理計畫的狀態'
+                ],
+                explanation: '依據條款 6.1.2、6.1.3、8.2 與 9.3，先建立準則 → 識別風險 → 評估後果 → 選擇風險處理選項 → 定期執行風險評鑑 → 於管理審查中檢視結果。'
+            },
+            {
+                id: 'iso27001-004',
+                origNo: 4,
+                type: 'fill',
+                clause: '附錄 A.5.1 / A.5.2',
+                stem: '【填空題・詞庫選填】請從下方詞庫點選或拖曳最適合的詞彙完成下列敘述：',
+                template: '最高管理階層應核准一份 [BLANK_0] 政策，明確界定資訊安全目標，並指派與溝通資訊安全 [BLANK_1] 以確保責任歸屬。',
+                bank: ['資訊安全', '角色與職責', '預算編列', '實體門禁'],
+                answer: ['資訊安全', '角色與職責'],
+                explanation: '附錄 A.5.1（資訊安全政策）與 A.5.2（資訊安全角色與職責）要求管理階層核准資訊安全政策並指派明確的角色與職責。'
+            },
+            {
+                id: 'iso27001-005',
+                origNo: 5,
+                type: 'fill',
+                clause: 'ISO 19011 稽核發現定義',
+                stem: '【填空題・詞庫選填】請選出最適合完成「稽核發現（Audit Finding）」定義的詞彙：',
+                template: '「稽核發現（Audit finding）是將所收集的 [BLANK_0] 對照 [BLANK_1] 進行 [BLANK_2] 後的結果。」',
+                bank: ['稽核證據', '稽核準則', '評估', '稽核結論', '稽核範圍'],
+                answer: ['稽核證據', '稽核準則', '評估'],
+                explanation: '依據 ISO 19011 定義，稽核發現（Audit finding）是將收集到的「稽核證據（audit evidence）」對照「稽核準則（audit criteria）」進行「評估（evaluation）」後的結果。'
+            },
+            {
+                id: 'iso27001-006',
+                origNo: 6,
+                type: 'order',
+                clause: 'ISMS 初次驗證流程',
+                stem: '某組織正準備進行管理系統初次驗證（Initial Certification），請將組織應執行的活動依正確先後順序排列：',
+                drag: {
+                    mode: 'order',
+                    prompt: '請依初次驗證流程順序由上而下排列：',
+                    correct_order: [
+                        '建立管理系統',
+                        '規劃稽核方案',
+                        '執行內部稽核',
+                        '召開管理階層審查會議',
+                        '委請驗證機構進行第一階段與第二階段稽核',
+                        '完成任何必要的矯正措施'
+                    ]
+                },
+                answer: [
+                    '建立管理系統',
+                    '規劃稽核方案',
+                    '執行內部稽核',
+                    '召開管理階層審查會議',
+                    '委請驗證機構進行第一階段與第二階段稽核',
+                    '完成任何必要的矯正措施'
+                ],
+                explanation: '取得驗證前須先建立 ISMS、規劃並執行內部稽核、召開管理階層審查，再進行外部 Stage 1 / Stage 2 稽核並完成矯正措施。'
+            },
+            {
+                id: 'iso27001-007',
+                origNo: 7,
+                type: 'multiple',
+                clause: '條款 7.2 / 7.3',
+                stem: '組織在落實人員能力（Competence）與覺醒（Awareness）時，應確保哪些事項？（多選）',
+                options: [
+                    'A. 鑑別在組織控制下執行對 ISMS 績效有影響之工作人員的必要能力',
+                    'B. 透過教育訓練、指導或重新分派等方式取得必要能力，並保留適當文件化資訊作為證據',
+                    'C. 讓人員知悉資訊安全政策、對 ISMS 有效性的貢獻以及不符合 ISMS 要求的後果',
+                    'D. 所有員工皆須取得 PECB 主導稽核員證書才可上班'
+                ],
+                answer: [0, 1, 2],
+                explanation: '條款 7.2 與 7.3 強調能力鑑別、證據留存與安全覺醒宣導，並未規定所有員工都必須持有主導稽核員證書。'
+            },
+            {
+                id: 'iso27001-008',
+                origNo: 8,
+                type: 'single',
+                clause: '附錄 A.8.32',
+                stem: '在資訊技術安全控制（附錄 A.8）中，針對「變更管理（Change Management）」的稽核重點為何？',
+                options: [
+                    'A. 資訊處理設施與應用系統的變更應受到控制，並經過測試與核准',
+                    'B. 系統工程師可直接在正式環境修改設定以節省時間，事後再補寫即可',
+                    'C. 變更管理僅適用於行銷文案，不涵蓋防火牆或資料庫設定',
+                    'D. 變更發生後不需要保留任何回退或測試紀錄'
+                ],
+                answer: [0],
+                explanation: '附錄 A.8.32（變更管理）要求對資訊處理設施與系統的變更實施受控管理，包含測試、核准與可追溯性。'
+            }
+        ];
+
+        // =========================================================
+        // 狀態管理與本機儲存
+        // =========================================================
+        const STORAGE_KEYS = {
+            BANK: 'iso27001_quiz_bank_v7_3',
+            BANK_NAME: 'iso27001_quiz_bank_name_v7_3',
+            MISTAKES: 'iso27001_quiz_mistakes_v7_3',
+            HISTORY: 'iso27001_quiz_history_v7_3'
+        };
+
+        let questionBank = [];
+        let bankSourceName = '內建範例題庫';
+        let mistakeIds = [];
+        let quizHistory = [];
+
+        let setupConfig = {
+            practiceMode: 'range',   // 'range' | 'random' | 'mistake'
+            examStyle: 'instant',      // 'instant' | 'exam'
+            typeFilter: 'all',         // 'all' | 'single' | 'multiple' | 'order' | 'fill'
+            rangeStart: 1,
+            rangeEnd: 8,
+            rangeShuffle: false,
+            randomCount: 8
+        };
+
+        let session = {
+            questions: [],
+            currentIdx: 0,
+            userAnswers: {},         // questionId -> value
+            submittedMap: {},        // questionId -> boolean
+            secondsElapsed: 0,
+            timerInterval: null,
+            examStyle: 'instant',
+            modeLabel: ''
+        };
+
+        let activeDragToken = null;
+        let activeMatchSlotIdx = null;
+
+        // =========================================================
+        // 初始化
+        // =========================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            loadPersistedData();
+            refreshSetupDashboard();
+        });
+
+        function loadPersistedData() {
+            try {
+                const savedBank = localStorage.getItem(STORAGE_KEYS.BANK);
+                const savedName = localStorage.getItem(STORAGE_KEYS.BANK_NAME);
+                const savedMistakes = localStorage.getItem(STORAGE_KEYS.MISTAKES);
+                const savedHistory = localStorage.getItem(STORAGE_KEYS.HISTORY);
+
+                if (savedBank) {
+                    const parsed = JSON.parse(savedBank);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        questionBank = parsed.map((item, idx) => normalizeImportedItem(item, idx));
+                        bankSourceName = savedName || '自訂匯入題庫';
+                    } else {
+                        questionBank = [...DEFAULT_QUESTION_BANK];
+                    }
+                } else {
+                    questionBank = [...DEFAULT_QUESTION_BANK];
+                }
+
+                mistakeIds = savedMistakes ? JSON.parse(savedMistakes) : [];
+                if (!Array.isArray(mistakeIds)) mistakeIds = [];
+
+                quizHistory = savedHistory ? JSON.parse(savedHistory) : [];
+                if (!Array.isArray(quizHistory)) quizHistory = [];
+            } catch (err) {
+                questionBank = [...DEFAULT_QUESTION_BANK];
+                mistakeIds = [];
+                quizHistory = [];
+                showToast('讀取本機儲存資料時發生異常，已載入預設題庫。', 'warn');
+            }
+        }
+
+        function saveBankToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.BANK, JSON.stringify(questionBank));
+                localStorage.setItem(STORAGE_KEYS.BANK_NAME, bankSourceName);
+            } catch (err) {
+                showToast('本機儲存空間已滿，目前題庫僅保留於本次工作階段。', 'warn');
+            }
+        }
+
+        function saveMistakesToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.MISTAKES, JSON.stringify(mistakeIds));
+            } catch (err) {}
+        }
+
+        function saveHistoryToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(quizHistory.slice(-30)));
+            } catch (err) {}
+        }
+
+        // =========================================================
+        // 提示訊息列
+        // =========================================================
+        function showToast(msg, type = 'info') {
+            const banner = document.getElementById('toastBanner');
+            const inner = document.getElementById('toastInner');
+            const textEl = document.getElementById('toastMessage');
+            textEl.textContent = msg;
+
+            if (type === 'error') {
+                inner.className = 'px-4 py-2.5 rounded-2xl border text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 shadow-sm bg-rose-50 border-rose-200 text-rose-800';
+            } else if (type === 'warn') {
+                inner.className = 'px-4 py-2.5 rounded-2xl border text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 shadow-sm bg-amber-50 border-amber-200 text-amber-900';
+            } else {
+                inner.className = 'px-4 py-2.5 rounded-2xl border text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 shadow-sm bg-white/95 border-misty-300 text-misty-900';
+            }
+            banner.classList.remove('hidden');
+        }
+
+        function hideToast() {
+            document.getElementById('toastBanner').classList.add('hidden');
+        }
+
+        // =========================================================
+        // 題型判斷輔助函式（單選 / 多選 / 排序 / 填空）
+        // =========================================================
+        function getCanonicalType(q) {
+            if (!q) return 'single';
+            const t = String(q.type || 'single').toLowerCase();
+            if (t === 'multiple' || t === 'multi') return 'multiple';
+            if (t === 'fill' || t === 'fillblank' || t === 'blank') return 'fill';
+            if (t === 'match' || t === 'matching' || (Array.isArray(q.pairs) && q.pairs.length > 0)) return 'match';
+            if (t === 'order' || t === 'ordering' || t === 'sequence') return 'order';
+            if (t === 'dragdrop' || t === 'drag') {
+                if (q.drag && q.drag.mode === 'match') return 'match';
+                if (q.template || (q.drag && q.drag.mode === 'fill') || (Array.isArray(q.bank) && q.bank.length > 0)) {
+                    return 'fill';
+                }
+                return 'order';
+            }
+            return 'single';
+        }
+
+        function getFilteredBank() {
+            if (setupConfig.typeFilter === 'all') return questionBank;
+            return questionBank.filter(q => getCanonicalType(q) === setupConfig.typeFilter);
+        }
+
+        // =========================================================
+        // 儀表板更新與出題設定控制
+        // =========================================================
+        function refreshSetupDashboard() {
+            const total = questionBank.length;
+            const validIds = new Set(questionBank.map(q => q.id));
+            const activeMistakes = mistakeIds.filter(id => validIds.has(id));
+
+            document.getElementById('headerBankCount').textContent = total;
+            document.getElementById('statTotalBank').textContent = total;
+            document.getElementById('statMistakeCount').textContent = activeMistakes.length;
+            document.getElementById('badgeModeMistake').textContent = activeMistakes.length;
+            document.getElementById('mistakePanelCount').textContent = activeMistakes.length;
+            document.getElementById('bankSourceBadge').textContent = bankSourceName;
+
+            if (quizHistory.length > 0) {
+                const avg = Math.round(quizHistory.reduce((a, b) => a + b, 0) / quizHistory.length);
+                document.getElementById('statAvgAccuracy').textContent = `${avg}%`;
+            } else {
+                document.getElementById('statAvgAccuracy').textContent = '--';
+            }
+
+            const singleCnt = questionBank.filter(q => getCanonicalType(q) === 'single').length;
+            const multiCnt = questionBank.filter(q => getCanonicalType(q) === 'multiple').length;
+            const matchCnt = questionBank.filter(q => getCanonicalType(q) === 'match').length;
+            const orderCnt = questionBank.filter(q => getCanonicalType(q) === 'order').length;
+            const fillCnt = questionBank.filter(q => getCanonicalType(q) === 'fill').length;
+
+            document.getElementById('bankTypeBreakdown').innerHTML = `
+                <span class="px-2.5 py-1 rounded-lg bg-misty-100 text-misty-800 text-[11px] font-bold">單選題：${singleCnt}</span>
+                <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200/80 text-[11px] font-bold">多選題：${multiCnt}</span>
+                <span class="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-800 border border-purple-200/80 text-[11px] font-bold">配對題：${matchCnt}</span>
+                <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200/80 text-[11px] font-bold">排序題：${orderCnt}</span>
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200/80 text-[11px] font-bold">填空題：${fillCnt}</span>
+            `;
+
+            const filteredLen = getFilteredBank().length;
+            document.getElementById('rangeMaxLabel').textContent = total;
+            document.getElementById('randomMaxLabel').textContent = filteredLen;
+
+            const inStart = document.getElementById('inputRangeStart');
+            const inEnd = document.getElementById('inputRangeEnd');
+            const slStart = document.getElementById('sliderRangeStart');
+            const slEnd = document.getElementById('sliderRangeEnd');
+
+            inStart.max = Math.max(1, total);
+            inEnd.max = Math.max(1, total);
+            slStart.max = Math.max(1, total);
+            slEnd.max = Math.max(1, total);
+
+            if (total > 0) {
+                if (setupConfig.rangeEnd > total || setupConfig.rangeEnd < 1) setupConfig.rangeEnd = total;
+                if (setupConfig.rangeStart > setupConfig.rangeEnd) setupConfig.rangeStart = 1;
+            } else {
+                setupConfig.rangeStart = 1;
+                setupConfig.rangeEnd = 1;
+            }
+
+            inStart.value = setupConfig.rangeStart;
+            inEnd.value = setupConfig.rangeEnd;
+            slStart.value = setupConfig.rangeStart;
+            slEnd.value = setupConfig.rangeEnd;
+            document.getElementById('rangeCountPreview').textContent = total > 0 ? (setupConfig.rangeEnd - setupConfig.rangeStart + 1) : 0;
+
+            const inRand = document.getElementById('inputRandomCount');
+            inRand.max = Math.max(1, filteredLen);
+            if (filteredLen > 0 && setupConfig.randomCount > filteredLen) setupConfig.randomCount = filteredLen;
+            inRand.value = setupConfig.randomCount;
+
+            updateQuickSummaryText();
+        }
+
+        function setTypeFilter(filterVal) {
+            setupConfig.typeFilter = filterVal;
+            document.querySelectorAll('#typeFilterGroup button').forEach(btn => {
+                if (btn.dataset.filter === filterVal) {
+                    btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-misty-700 text-white transition';
+                } else {
+                    btn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-misty-100 text-misty-800 hover:bg-misty-200 transition';
+                }
+            });
+            refreshSetupDashboard();
+        }
+
+        function updateQuickSummaryText() {
+            const summaryEl = document.getElementById('quickSummaryText');
+            if (!summaryEl) return;
+            const styleLabel = setupConfig.examStyle === 'exam' ? '全真模擬考模式' : '即時練習模式';
+            const typeNames = { all: '全部題型', single: '僅單選題', multiple: '僅多選題', match: '僅配對題', order: '僅排序題', fill: '僅填空題' };
+            const typeText = typeNames[setupConfig.typeFilter] || '全部題型';
+            const filtered = getFilteredBank();
+            const validIds = new Set(filtered.map(q => q.id));
+            const mistakeTotal = mistakeIds.filter(id => validIds.has(id)).length;
+
+            if (filtered.length === 0) {
+                summaryEl.textContent = `目前「${typeText}」尚無題目，請切換題型或匯入題庫`;
+                return;
+            }
+
+            if (setupConfig.practiceMode === 'range') {
+                const sliced = questionBank.slice(setupConfig.rangeStart - 1, setupConfig.rangeEnd)
+                    .filter(q => setupConfig.typeFilter === 'all' || getCanonicalType(q) === setupConfig.typeFilter);
+                const orderText = setupConfig.rangeShuffle ? '區間打亂' : '依序';
+                summaryEl.textContent = `第 ${setupConfig.rangeStart}～${setupConfig.rangeEnd} 題（${typeText}共 ${sliced.length} 題・${orderText}）・${styleLabel}`;
+            } else if (setupConfig.practiceMode === 'random') {
+                const rawVal = parseInt(document.getElementById('inputRandomCount')?.value, 10) || setupConfig.randomCount || 8;
+                const count = Math.max(1, Math.min(rawVal, filtered.length));
+                summaryEl.textContent = `${typeText}隨機抽 ${count} 題・${styleLabel}`;
+            } else {
+                summaryEl.textContent = `錯題本強化複習（${typeText}共 ${mistakeTotal} 題）・${styleLabel}`;
+            }
+        }
+
+        function selectPracticeMode(mode) {
+            setupConfig.practiceMode = mode;
+            const modes = ['range', 'random', 'mistake'];
+            const cardIds = { range: 'modeCardRange', random: 'modeCardRandom', mistake: 'modeCardMistake' };
+            const panelIds = { range: 'panelRangeConfig', random: 'panelRandomConfig', mistake: 'panelMistakeConfig' };
+
+            modes.forEach(m => {
+                const card = document.getElementById(cardIds[m]);
+                const panel = document.getElementById(panelIds[m]);
+                if (m === mode) {
+                    card.className = 'p-3.5 rounded-2xl border-2 border-misty-600 bg-misty-100/80 text-left transition shadow-sm';
+                    panel.classList.remove('hidden');
+                } else {
+                    card.className = 'p-3.5 rounded-2xl border-2 border-misty-200 bg-white/80 hover:border-misty-400 text-left transition';
+                    panel.classList.add('hidden');
+                }
+            });
+            updateQuickSummaryText();
+        }
+
+        function selectExamStyle(style) {
+            setupConfig.examStyle = style;
+            const cInstant = document.getElementById('styleCardInstant');
+            const cExam = document.getElementById('styleCardExam');
+
+            if (style === 'instant') {
+                cInstant.className = 'p-3 rounded-2xl border-2 border-misty-600 bg-misty-100/80 flex items-center gap-3 text-left transition shadow-sm';
+                cExam.className = 'p-3 rounded-2xl border-2 border-misty-200 bg-white/80 hover:border-misty-400 flex items-center gap-3 text-left transition';
+            } else {
+                cExam.className = 'p-3 rounded-2xl border-2 border-misty-600 bg-misty-100/80 flex items-center gap-3 text-left transition shadow-sm';
+                cInstant.className = 'p-3 rounded-2xl border-2 border-misty-200 bg-white/80 hover:border-misty-400 flex items-center gap-3 text-left transition';
+            }
+            updateQuickSummaryText();
+        }
+
+        function syncRangeInputs(which) {
+            const total = questionBank.length;
+            if (total === 0) return;
+
+            let s = parseInt(document.getElementById('inputRangeStart').value, 10) || 1;
+            let e = parseInt(document.getElementById('inputRangeEnd').value, 10) || total;
+
+            s = Math.max(1, Math.min(s, total));
+            e = Math.max(1, Math.min(e, total));
+            if (which === 'start' && s > e) e = s;
+            if (which === 'end' && e < s) s = e;
+
+            setupConfig.rangeStart = s;
+            setupConfig.rangeEnd = e;
+
+            document.getElementById('inputRangeStart').value = s;
+            document.getElementById('inputRangeEnd').value = e;
+            document.getElementById('sliderRangeStart').value = s;
+            document.getElementById('sliderRangeEnd').value = e;
+            document.getElementById('rangeCountPreview').textContent = (e - s + 1);
+            updateQuickSummaryText();
+        }
+
+        function syncRangeSliders(which) {
+            const s = parseInt(document.getElementById('sliderRangeStart').value, 10);
+            const e = parseInt(document.getElementById('sliderRangeEnd').value, 10);
+            document.getElementById('inputRangeStart').value = s;
+            document.getElementById('inputRangeEnd').value = e;
+            syncRangeInputs(which);
+        }
+
+        function setRangeShuffle(isShuffle) {
+            setupConfig.rangeShuffle = isShuffle;
+            const btnSeq = document.getElementById('btnOrderSeq');
+            const btnShuf = document.getElementById('btnOrderShuf');
+            if (!isShuffle) {
+                btnSeq.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-misty-600 text-white transition';
+                btnShuf.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-misty-600 hover:text-misty-900 transition';
+            } else {
+                btnShuf.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-misty-600 text-white transition';
+                btnSeq.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-misty-600 hover:text-misty-900 transition';
+            }
+            updateQuickSummaryText();
+        }
+
+        function setRandomCount(val) {
+            const total = getFilteredBank().length;
+            if (total === 0) return;
+            const count = val === 'all' ? total : Math.max(1, Math.min(val, total));
+            setupConfig.randomCount = count;
+            document.getElementById('inputRandomCount').value = count;
+            updateQuickSummaryText();
+        }
+
+        // =========================================================
+        // 題庫標準化輔助函式
+        // =========================================================
+        function normalizeOptionList(rawOptions) {
+            if (!Array.isArray(rawOptions)) return [];
+            return rawOptions.map((opt, i) => {
+                if (opt && typeof opt === 'object') {
+                    const label = String(opt.label || String.fromCharCode(65 + i)).trim();
+                    const text = String(opt.text ?? opt.value ?? '').trim();
+                    return { label, text, display: text ? `${label}. ${text}` : label };
+                }
+                const str = String(opt ?? '');
+                const match = str.match(/^([A-Z])[\.)、:\s]+(.*)$/i);
+                if (match) {
+                    return { label: match[1].toUpperCase(), text: match[2].trim(), display: str };
+                }
+                const label = String.fromCharCode(65 + i);
+                return { label, text: str, display: str };
+            });
+        }
+
+        function formatOptionLabelText(optObj, fallbackIdx = 0) {
+            if (!optObj) return `選項 ${fallbackIdx + 1}`;
+            if (typeof optObj === 'string') return optObj;
+            return optObj.display || (optObj.text ? `${optObj.label}. ${optObj.text}` : (optObj.label || `選項 ${fallbackIdx + 1}`));
+        }
+
+        function normalizeAnswerIndices(rawAnswer, normOptions, qType) {
+            const toIdx = (val) => {
+                if (typeof val === 'number' && Number.isInteger(val)) return val;
+                if (typeof val === 'string') {
+                    const trimmed = val.trim();
+                    const upper = trimmed.toUpperCase();
+                    const byLabel = normOptions.findIndex(o => (o.label || '').toUpperCase() === upper);
+                    if (byLabel >= 0) return byLabel;
+                    if (/^[A-Z]$/.test(upper)) return upper.charCodeAt(0) - 65;
+                    const parsedNum = parseInt(trimmed, 10);
+                    if (!Number.isNaN(parsedNum)) return parsedNum;
+                }
+                return -1;
+            };
+
+            if (Array.isArray(rawAnswer)) {
+                const indices = rawAnswer.map(toIdx).filter(idx => idx >= 0);
+                return qType === 'single' ? (indices.length > 0 ? [indices[0]] : []) : indices;
+            }
+            if (rawAnswer !== undefined && rawAnswer !== null && rawAnswer !== '') {
+                const singleIdx = toIdx(rawAnswer);
+                return singleIdx >= 0 ? [singleIdx] : [];
+            }
+            return [];
+        }
+
+        function seededShuffle(arr, seedStr) {
+            const copy = [...arr];
+            let h = 2166136261;
+            const s = String(seedStr || 'iso27001');
+            for (let i = 0; i < s.length; i++) {
+                h ^= s.charCodeAt(i);
+                h = Math.imul(h, 16777619);
+            }
+            for (let i = copy.length - 1; i > 0; i--) {
+                h ^= h << 13; h ^= h >>> 17; h ^= h << 5;
+                const j = Math.abs(h) % (i + 1);
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function getDragConfig(q) {
+            const d = (q && q.drag && typeof q.drag === 'object') ? q.drag : {};
+            const correctOrder = Array.isArray(d.correct_order)
+                ? d.correct_order.map(x => String(x)).filter(Boolean)
+                : (Array.isArray(q.answer) ? q.answer.map(x => String(x)).filter(Boolean) : []);
+            const cType = getCanonicalType(q);
+            const mode = cType === 'fill' ? 'fill' : (d.mode || 'order');
+            const prompt = d.prompt || (
+                mode === 'match'
+                    ? '請依標準要求將下列項目依序排列配對：'
+                    : (mode === 'fill'
+                        ? '請從下方詞庫點選或拖曳最適合的詞彙填入空格中：'
+                        : '請將下列項目依正確順序由上而下拖拉排列：')
+            );
+            const bank = Array.isArray(q.bank) && q.bank.length > 0
+                ? q.bank.map(x => String(x))
+                : (mode === 'fill' ? seededShuffle(correctOrder, `${q.id || ''}_bank`) : []);
+            return { mode, prompt, correctOrder, bank };
+        }
+
+        function getMatchConfig(q) {
+            const pairs = Array.isArray(q.pairs) ? q.pairs.map(p => ({
+                left: String(p.left ?? ''),
+                right: String(p.right ?? '')
+            })) : [];
+            const rightAns = pairs.length > 0
+                ? pairs.map(p => p.right)
+                : (Array.isArray(q.answer) ? q.answer.map(x => String(x)) : []);
+            const bank = Array.isArray(q.bank) && q.bank.length > 0
+                ? q.bank.map(x => String(x))
+                : seededShuffle(rightAns, `${q.id || ''}_matchbank`);
+            return {
+                leftHeader: q.leftHeader || '情境／職責描述',
+                rightHeader: q.rightHeader || '對應項目（拖拉或點選填入）',
+                pairs,
+                rightAns,
+                bank
+            };
+        }
+
+        function normalizeImportedItem(item, idx) {
+            const cType = getCanonicalType(item);
+            const normOptions = normalizeOptionList(item.options);
+            const dragObj = (item.drag && typeof item.drag === 'object')
+                ? item.drag
+                : (cType === 'fill' || cType === 'order'
+                    ? {
+                        mode: cType,
+                        prompt: cType === 'fill' ? '請從下方詞庫將最適合的詞彙填入空格中：' : '請將下列項目依正確順序排列：',
+                        correct_order: Array.isArray(item.answer) ? item.answer : []
+                    }
+                    : null);
+
+            const pairs = Array.isArray(item.pairs) ? item.pairs : [];
+            const answer = (cType === 'match')
+                ? (pairs.length > 0
+                    ? pairs.map(p => String(p.right ?? ''))
+                    : (Array.isArray(item.answer) ? item.answer.map(x => String(x)) : []))
+                : ((cType === 'order' || cType === 'fill')
+                    ? (dragObj && Array.isArray(dragObj.correct_order) && dragObj.correct_order.length > 0
+                        ? dragObj.correct_order
+                        : (Array.isArray(item.answer) ? item.answer : []))
+                    : normalizeAnswerIndices(item.answer, normOptions, cType));
+
+            const pageInfo = Array.isArray(item.pages) && item.pages.length > 0
+                ? `第 ${item.pages.join('、')} 頁`
+                : '';
+
+            return {
+                id: item.id !== undefined && item.id !== null ? item.id : `custom-${idx + 1}`,
+                origNo: item.origNo || item.id || idx + 1,
+                type: cType,
+                clause: item.clause || item.section || pageInfo || 'ISO/IEC 27001',
+                stem: item.stem || item.question || `第 ${idx + 1} 題`,
+                options: normOptions,
+                leftHeader: item.leftHeader || '',
+                rightHeader: item.rightHeader || '',
+                pairs,
+                template: item.template || '',
+                bank: Array.isArray(item.bank) ? item.bank : [],
+                drag: dragObj,
+                answer,
+                explanation: item.explanation || '無提供詳細解析。'
+            };
+        }
+
+        function handleJsonFileUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    const rawList = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.questions) ? parsed.questions : null);
+                    if (!rawList || rawList.length === 0) {
+                        showToast('JSON 檔案中找不到有效的題目陣列。', 'error');
+                        return;
+                    }
+
+                    const normalized = rawList.map((item, idx) => normalizeImportedItem(item, idx));
+
+                    questionBank = normalized;
+                    bankSourceName = file.name;
+                    setupConfig.typeFilter = 'all';
+                    setupConfig.rangeStart = 1;
+                    setupConfig.rangeEnd = normalized.length;
+                    setupConfig.randomCount = Math.min(10, normalized.length);
+                    saveBankToStorage();
+                    setTypeFilter('all');
+                    showToast(`已成功匯入「${file.name}」，共 ${normalized.length} 題。`, 'info');
+                } catch (err) {
+                    showToast('JSON 解析失敗，請確認檔案格式是否正確。', 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function downloadSampleJson() {
+            const blob = new Blob([JSON.stringify(DEFAULT_QUESTION_BANK, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'iso_27001_4types_sample.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('已下載含單選、多選、排序、填空四種題型的範例 JSON 檔。', 'info');
+        }
+
+        function resetToDefaultBank() {
+            questionBank = [...DEFAULT_QUESTION_BANK];
+            bankSourceName = '內建範例題庫';
+            setupConfig.typeFilter = 'all';
+            setupConfig.rangeStart = 1;
+            setupConfig.rangeEnd = questionBank.length;
+            setupConfig.randomCount = questionBank.length;
+            saveBankToStorage();
+            setTypeFilter('all');
+            showToast('已還原為內建範例題庫（含單選、多選、排序、填空）。', 'info');
+        }
+
+        function clearMistakes() {
+            mistakeIds = [];
+            saveMistakesToStorage();
+            refreshSetupDashboard();
+            showToast('已清空錯題紀錄。', 'info');
+        }
+
+        // =========================================================
+        // 測驗工作階段控制
+        // =========================================================
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function startQuizSession(customQuestions = null, customLabel = '') {
+            hideToast();
+            let pool = [];
+
+            if (Array.isArray(customQuestions)) {
+                pool = customQuestions;
+                session.modeLabel = customLabel || '錯題重練';
+            } else if (setupConfig.practiceMode === 'range') {
+                const s = Math.max(1, setupConfig.rangeStart);
+                const e = Math.min(questionBank.length, setupConfig.rangeEnd);
+                const sliced = questionBank.slice(s - 1, e)
+                    .filter(q => setupConfig.typeFilter === 'all' || getCanonicalType(q) === setupConfig.typeFilter);
+                pool = setupConfig.rangeShuffle ? shuffleArray(sliced) : sliced;
+                session.modeLabel = `第 ${s}～${e} 題`;
+            } else if (setupConfig.practiceMode === 'random') {
+                const filtered = getFilteredBank();
+                const count = Math.max(1, Math.min(parseInt(document.getElementById('inputRandomCount')?.value, 10) || setupConfig.randomCount || 8, filtered.length));
+                pool = shuffleArray(filtered).slice(0, count);
+                session.modeLabel = `隨機 ${count} 題`;
+            } else {
+                const filtered = getFilteredBank();
+                const validSet = new Set(filtered.map(q => q.id));
+                const activeSet = new Set(mistakeIds.filter(id => validSet.has(id)));
+                pool = shuffleArray(filtered.filter(q => activeSet.has(q.id)));
+                session.modeLabel = '錯題本強化';
+            }
+
+            if (!pool || pool.length === 0) {
+                showToast('目前篩選條件下沒有可測驗的題目，請檢查題型篩選或出題範圍。', 'warn');
+                return;
+            }
+
+            session.questions = pool;
+            session.currentIdx = 0;
+            session.userAnswers = {};
+            session.submittedMap = {};
+            session.secondsElapsed = 0;
+            session.examStyle = setupConfig.examStyle;
+
+            // 初始化排序題與填空題預設作答
+            pool.forEach(q => {
+                const cType = getCanonicalType(q);
+                if (cType === 'fill') {
+                    if (q.template) {
+                        const blanksCount = Math.max(1, (q.template.match(/\[BLANK_\d+\]/g) || []).length);
+                        session.userAnswers[q.id] = Array(blanksCount).fill(null);
+                    } else {
+                        const dCfg = getDragConfig(q);
+                        const slotLen = Math.max(1, dCfg.correctOrder.length || 1);
+                        session.userAnswers[q.id] = Array(slotLen).fill(null);
+                    }
+                } else if (cType === 'match') {
+                    const mCfg = getMatchConfig(q);
+                    session.userAnswers[q.id] = Array(Math.max(1, mCfg.rightAns.length || 1)).fill(null);
+                } else if (cType === 'order') {
+                    const dCfg = getDragConfig(q);
+                    session.userAnswers[q.id] = seededShuffle(dCfg.correctOrder, `${q.id}_init`);
+                }
+            });
+
+            clearInterval(session.timerInterval);
+            session.timerInterval = setInterval(() => {
+                session.secondsElapsed += 1;
+                const mins = String(Math.floor(session.secondsElapsed / 60)).padStart(2, '0');
+                const secs = String(session.secondsElapsed % 60).padStart(2, '0');
+                const el = document.getElementById('quizTimerText');
+                if (el) el.textContent = `${mins}:${secs}`;
+            }, 1000);
+
+            document.getElementById('viewSetup').classList.add('hidden');
+            document.getElementById('viewResult').classList.add('hidden');
+            document.getElementById('viewQuiz').classList.remove('hidden');
+            document.getElementById('btnHeaderHome').classList.remove('hidden');
+            document.getElementById('btnTopQuickQuiz').classList.add('hidden');
+            document.getElementById('btnBannerEnterQuiz').classList.add('hidden');
+
+            renderQuestionPalette();
+            renderCurrentQuestion();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goHomeSetup() {
+            clearInterval(session.timerInterval);
+            document.getElementById('viewQuiz').classList.add('hidden');
+            document.getElementById('viewResult').classList.add('hidden');
+            document.getElementById('viewSetup').classList.remove('hidden');
+            document.getElementById('btnHeaderHome').classList.add('hidden');
+            document.getElementById('btnTopQuickQuiz').classList.remove('hidden');
+            document.getElementById('btnBannerEnterQuiz').classList.remove('hidden');
+            refreshSetupDashboard();
+        }
+
+        // =========================================================
+        // 題目渲染與作答互動
+        // =========================================================
+        function isQuestionAnswered(q) {
+            const ans = session.userAnswers[q.id];
+            const cType = getCanonicalType(q);
+            if (cType === 'single') return typeof ans === 'number';
+            if (cType === 'multiple') return Array.isArray(ans) && ans.length > 0;
+            if (cType === 'fill' || cType === 'match') {
+                return Array.isArray(ans) && ans.some(v => v !== null && String(v).trim() !== '');
+            }
+            if (cType === 'order') {
+                return Array.isArray(ans) && ans.length > 0;
+            }
+            return false;
+        }
+
+        function evaluateQuestion(q) {
+            const ans = session.userAnswers[q.id];
+            const cType = getCanonicalType(q);
+            const normOpts = normalizeOptionList(q.options || []);
+            const stdAns = normalizeAnswerIndices(q.answer, normOpts, cType);
+            if (cType === 'single') {
+                return typeof ans === 'number' && stdAns.length > 0 && stdAns[0] === ans;
+            }
+            if (cType === 'multiple') {
+                if (!Array.isArray(ans) || stdAns.length === 0) return false;
+                const a = [...ans].sort((x, y) => x - y);
+                const b = [...stdAns].sort((x, y) => x - y);
+                return a.length === b.length && a.every((v, idx) => v === b[idx]);
+            }
+            if (cType === 'match') {
+                const mCfg = getMatchConfig(q);
+                const target = mCfg.rightAns;
+                if (!Array.isArray(ans) || target.length === 0) return false;
+                return target.length === ans.length && target.every((v, idx) => String(ans[idx] ?? '').trim().toLowerCase() === String(v ?? '').trim().toLowerCase());
+            }
+            if (cType === 'fill' || cType === 'order') {
+                const target = (q.drag && Array.isArray(q.drag.correct_order) && q.drag.correct_order.length > 0)
+                    ? q.drag.correct_order
+                    : (Array.isArray(q.answer) ? q.answer : []);
+                if (!Array.isArray(ans) || target.length === 0) return false;
+                return target.length === ans.length && target.every((v, idx) => String(ans[idx] ?? '').trim().toLowerCase() === String(v ?? '').trim().toLowerCase());
+            }
+            return false;
+        }
+
+        function renderQuestionPalette() {
+            const palette = document.getElementById('questionPalette');
+            palette.innerHTML = '';
+            let answeredCnt = 0;
+
+            session.questions.forEach((q, idx) => {
+                const answered = isQuestionAnswered(q);
+                if (answered) answeredCnt += 1;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = idx + 1;
+                let cls = 'w-8 h-8 rounded-lg text-xs font-extrabold transition border ';
+                if (idx === session.currentIdx) {
+                    cls += 'bg-misty-800 text-white border-misty-800 shadow-sm';
+                } else if (session.examStyle === 'instant' && session.submittedMap[q.id]) {
+                    cls += evaluateQuestion(q)
+                        ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                        : 'bg-rose-100 text-rose-800 border-rose-300';
+                } else if (answered) {
+                    cls += 'bg-misty-200 text-misty-900 border-misty-300';
+                } else {
+                    cls += 'bg-white/80 text-misty-600 border-misty-200 hover:border-misty-400';
+                }
+                btn.className = cls;
+                btn.onclick = () => {
+                    session.currentIdx = idx;
+                    renderCurrentQuestion();
+                };
+                palette.appendChild(btn);
+            });
+
+            document.getElementById('quizAnsweredCount').textContent = answeredCnt;
+            const pct = Math.round(((session.currentIdx + 1) / session.questions.length) * 100);
+            document.getElementById('quizProgressBar').style.width = `${pct}%`;
+        }
+
+        function renderCurrentQuestion() {
+            const q = session.questions[session.currentIdx];
+            const total = session.questions.length;
+            const cType = getCanonicalType(q);
+
+            document.getElementById('quizModeBadge').textContent =
+                `${session.modeLabel}・${session.examStyle === 'exam' ? '全真模擬考' : '即時練習'}`;
+            document.getElementById('quizCurrentIndexText').textContent = session.currentIdx + 1;
+            document.getElementById('quizTotalCountText').textContent = total;
+            document.getElementById('qOrigNoBadge').textContent = `題號 #${q.origNo || (session.currentIdx + 1)}`;
+            document.getElementById('qClauseBadge').textContent = q.clause || 'ISO/IEC 27001';
+
+            const typeLabels = {
+                single: '單選題',
+                multiple: '多選題',
+                order: '排序題',
+                fill: '填空題'
+            };
+            const typeColors = {
+                single: 'px-2.5 py-1 rounded-lg bg-misty-100 text-misty-800 text-xs font-bold',
+                multiple: 'px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-bold',
+                order: 'px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-900 text-xs font-bold',
+                fill: 'px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 text-xs font-bold'
+            };
+            const qTypeBadge = document.getElementById('qTypeBadge');
+            qTypeBadge.textContent = typeLabels[cType] || '測驗題';
+            qTypeBadge.className = typeColors[cType] || 'px-2.5 py-1 rounded-lg bg-misty-100 text-misty-700 text-xs font-bold';
+
+            const isBookmarked = mistakeIds.includes(q.id);
+            const bmBtn = document.getElementById('btnToggleBookmark');
+            bmBtn.textContent = isBookmarked ? '★ 已在錯題本' : '☆ 標記錯題本';
+            bmBtn.className = isBookmarked
+                ? 'px-3 py-1 rounded-xl border border-rose-300 bg-rose-50 text-rose-700 text-xs font-extrabold transition'
+                : 'px-3 py-1 rounded-xl border border-misty-200 bg-white/80 hover:bg-misty-100 text-xs font-bold text-misty-700 transition';
+
+            document.getElementById('qStemText').textContent = q.stem;
+
+            const optContainer = document.getElementById('qOptionsContainer');
+            const dragBankContainer = document.getElementById('qDragBankContainer');
+            optContainer.innerHTML = '';
+            dragBankContainer.classList.add('hidden');
+
+            const isSubmittedInstant = session.examStyle === 'instant' && !!session.submittedMap[q.id];
+            const normOptions = normalizeOptionList(q.options || []);
+            const stdAnsIndices = normalizeAnswerIndices(q.answer, normOptions, cType);
+
+            if (cType === 'single' || cType === 'multiple') {
+                const isSingle = cType === 'single';
+                const currentSel = isSingle
+                    ? session.userAnswers[q.id]
+                    : (Array.isArray(session.userAnswers[q.id]) ? session.userAnswers[q.id] : []);
+
+                normOptions.forEach((optObj, idx) => {
+                    const selected = isSingle ? currentSel === idx : currentSel.includes(idx);
+                    const isCorrectOpt = stdAnsIndices.includes(idx);
+                    const optText = formatOptionLabelText(optObj, idx);
+
+                    let rowCls = 'w-full p-4 rounded-2xl border-2 text-left text-xs sm:text-sm font-semibold transition flex items-start gap-3 ';
+                    if (isSubmittedInstant) {
+                        if (isCorrectOpt) {
+                            rowCls += 'border-emerald-500 bg-emerald-50/90 text-emerald-950';
+                        } else if (selected && !isCorrectOpt) {
+                            rowCls += 'border-rose-500 bg-rose-50/90 text-rose-950';
+                        } else {
+                            rowCls += 'border-misty-200 bg-white/60 text-misty-600';
+                        }
+                    } else if (selected) {
+                        rowCls += 'border-misty-600 bg-misty-100/90 text-misty-900 shadow-sm';
+                    } else {
+                        rowCls += 'border-misty-200 bg-white/80 hover:border-misty-400 text-misty-800';
+                    }
+
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = rowCls;
+                    btn.disabled = isSubmittedInstant;
+                    btn.innerHTML = `
+                        <span class="w-6 h-6 rounded-lg border flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5 ${selected ? 'bg-misty-700 text-white border-misty-700' : 'bg-white text-misty-700 border-misty-300'}">
+                            ${isSingle ? (selected ? '●' : '') : (selected ? '✓' : '')}
+                        </span>
+                        <span class="leading-relaxed">${optText}</span>
+                    `;
+                    btn.onclick = () => {
+                        if (isSingle) {
+                            session.userAnswers[q.id] = idx;
+                        } else {
+                            const nextArr = [...currentSel];
+                            const pos = nextArr.indexOf(idx);
+                            if (pos >= 0) nextArr.splice(pos, 1);
+                            else nextArr.push(idx);
+                            session.userAnswers[q.id] = nextArr;
+                        }
+                        renderQuestionPalette();
+                        renderCurrentQuestion();
+                    };
+                    optContainer.appendChild(btn);
+                });
+            } else if (cType === 'fill') {
+                const dCfg = getDragConfig(q);
+                const hasWordBank = Array.isArray(dCfg.bank) && dCfg.bank.length > 0;
+                const templateStr = String(q.template || '');
+                const templateLines = templateStr.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+                const isTableStyleFill = templateLines.length > 1 && /\[BLANK_\d+\]/.test(templateStr);
+
+                if (isTableStyleFill) {
+                    const rows = [];
+                    let captionText = '';
+                    templateLines.forEach((line, lIdx) => {
+                        const blankMatch = line.match(/\[BLANK_(\d+)\]/);
+                        if (!blankMatch) {
+                            if (lIdx === 0) captionText = line;
+                            else rows.push({ kind: 'fixed', left: line });
+                            return;
+                        }
+                        const bIdx = parseInt(blankMatch[1], 10);
+                        const leftPart = line.replace(/\[BLANK_\d+\]/g, '').replace(/[→:：\-]+\s*$/, '').trim();
+                        rows.push({ kind: 'blank', left: leftPart, bIdx });
+                    });
+
+                    const blankRows = rows.filter(r => r.kind === 'blank');
+                    const totalBlanks = Math.max(blankRows.length, dCfg.correctOrder.length);
+                    const blanks = Array.isArray(session.userAnswers[q.id]) && session.userAnswers[q.id].length === totalBlanks
+                        ? [...session.userAnswers[q.id]]
+                        : Array(totalBlanks).fill(null);
+                    session.userAnswers[q.id] = blanks;
+
+                    if (activeMatchSlotIdx === null || activeMatchSlotIdx >= totalBlanks) {
+                        const firstEmpty = blanks.findIndex(v => !v);
+                        activeMatchSlotIdx = firstEmpty >= 0 ? firstEmpty : 0;
+                    }
+
+                    const guideTip = document.createElement('div');
+                    guideTip.className = 'text-xs font-bold text-misty-700 mb-2.5 flex flex-wrap items-center justify-between gap-2';
+                    guideTip.innerHTML = `
+                        <span>${captionText || '請將下方選項拖曳至右欄紅色虛線框中（拖上去後下方會少一個選項；點選已填格子可退回選項）：'}</span>
+                        ${!isSubmittedInstant ? '<button type="button" onclick="clearAllFillSlots()" class="px-2.5 py-1 rounded-lg bg-misty-100 hover:bg-misty-200 text-misty-800 text-[11px] font-bold transition shrink-0">清空重填</button>' : ''}
+                    `;
+                    optContainer.appendChild(guideTip);
+
+                    const tableWrap = document.createElement('div');
+                    tableWrap.className = 'overflow-x-auto rounded-2xl border border-misty-300 bg-white/95 shadow-sm';
+
+                    const table = document.createElement('table');
+                    table.className = 'w-full border-collapse text-left';
+
+                    const thead = document.createElement('thead');
+                    thead.innerHTML = `
+                        <tr class="bg-gradient-to-r from-misty-700 to-misty-800 text-white text-xs sm:text-sm">
+                            <th class="py-3 px-4 font-extrabold border-r border-misty-600/60 w-3/5">題目說明 / 步驟描述</th>
+                            <th class="py-3 px-4 font-extrabold w-2/5 text-center">對應選項放置區</th>
+                        </tr>
+                    `;
+                    table.appendChild(thead);
+
+                    const tbody = document.createElement('tbody');
+                    rows.forEach((rowObj, rVisualIdx) => {
+                        const tr = document.createElement('tr');
+                        tr.className = rVisualIdx % 2 === 0 ? 'bg-white border-t border-misty-200' : 'bg-misty-50/55 border-t border-misty-200';
+
+                        if (rowObj.kind === 'fixed') {
+                            const fixedParts = rowObj.left.split(/[：:]/);
+                            const leftCol = fixedParts[0] || rowObj.left;
+                            const rightCol = fixedParts.slice(1).join('：').trim() || '（已固定）';
+                            tr.innerHTML = `
+                                <td class="py-3 px-4 text-xs sm:text-sm font-semibold text-misty-700 border-r border-misty-200">${leftCol}</td>
+                                <td class="py-2.5 px-3 text-center">
+                                    <div class="w-full min-h-[40px] px-3 py-2 rounded-xl border border-misty-300 bg-misty-100/70 text-misty-700 text-xs sm:text-sm font-bold flex items-center justify-center">
+                                        ${rightCol}
+                                    </div>
+                                </td>
+                            `;
+                            tbody.appendChild(tr);
+                            return;
+                        }
+
+                        const bIdx = rowObj.bIdx;
+                        const tdLeft = document.createElement('td');
+                        tdLeft.className = 'py-3 px-4 text-xs sm:text-sm font-semibold text-misty-900 border-r border-misty-200 align-middle leading-relaxed';
+                        tdLeft.textContent = rowObj.left;
+
+                        const tdRight = document.createElement('td');
+                        tdRight.className = 'py-2.5 px-3 align-middle';
+
+                        const val = blanks[bIdx];
+                        const expectedVal = dCfg.correctOrder[bIdx] || '';
+                        const isRowOk = isSubmittedInstant && String(val ?? '').trim().toLowerCase() === String(expectedVal).trim().toLowerCase();
+                        const isRowErr = isSubmittedInstant && !isRowOk;
+                        const isTargeted = !isSubmittedInstant && activeMatchSlotIdx === bIdx;
+
+                        const dropZone = document.createElement('button');
+                        dropZone.type = 'button';
+                        dropZone.disabled = isSubmittedInstant;
+                        dropZone.draggable = !isSubmittedInstant && !!val;
+
+                        let slotCls = 'w-full min-h-[44px] px-3 py-2 rounded-xl border-2 text-center text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 ';
+                        if (isRowOk) {
+                            slotCls += 'border-emerald-500 bg-emerald-50 text-emerald-950';
+                        } else if (isRowErr) {
+                            slotCls += 'border-rose-500 bg-rose-50 text-rose-950';
+                        } else if (val) {
+                            slotCls += isTargeted
+                                ? 'border-misty-700 bg-misty-100 text-misty-950 ring-2 ring-misty-400/60 shadow-sm cursor-grab'
+                                : 'border-misty-500 bg-white text-misty-900 hover:border-misty-700 shadow-sm cursor-grab';
+                        } else {
+                            slotCls += isTargeted
+                                ? 'border-dashed border-rose-500 bg-rose-50/60 text-rose-700 ring-2 ring-rose-300/70'
+                                : 'border-dashed border-rose-400 bg-white hover:bg-rose-50/40 text-misty-400';
+                        }
+                        dropZone.className = slotCls;
+
+                        if (val) {
+                            dropZone.innerHTML = `
+                                <span class="flex-1 text-center break-words">${val}</span>
+                                ${!isSubmittedInstant ? '<span class="text-[11px] text-misty-400 hover:text-rose-600 shrink-0" title="點選退回選項">✕</span>' : ''}
+                            `;
+                        } else {
+                            dropZone.innerHTML = `<span class="text-[11px] font-semibold text-rose-400/90">${isTargeted ? '拖曳或點選下方選項填入' : '拖放選項至此框'}</span>`;
+                        }
+
+                        dropZone.ondragstart = (e) => {
+                            if (!val || isSubmittedInstant) return;
+                            activeDragToken = JSON.stringify({ source: 'slot', fromIdx: bIdx, text: val });
+                            if (e.dataTransfer) e.dataTransfer.setData('text/plain', activeDragToken);
+                        };
+                        dropZone.ondragover = (e) => {
+                            e.preventDefault();
+                            if (!isSubmittedInstant) dropZone.classList.add('ring-2', 'ring-rose-500', 'bg-rose-50/70');
+                        };
+                        dropZone.ondragleave = () => {
+                            dropZone.classList.remove('ring-2', 'ring-rose-500', 'bg-rose-50/70');
+                        };
+                        dropZone.ondrop = (e) => {
+                            e.preventDefault();
+                            if (isSubmittedInstant) return;
+                            const raw = e.dataTransfer?.getData('text/plain') || activeDragToken;
+                            activeDragToken = null;
+                            if (!raw) return;
+                            let payload = null;
+                            try { payload = JSON.parse(raw); } catch (_) { payload = { source: 'bank', text: raw }; }
+                            const nextBlanks = [...blanks];
+                            if (payload && payload.source === 'slot' && typeof payload.fromIdx === 'number') {
+                                const temp = nextBlanks[bIdx];
+                                nextBlanks[bIdx] = nextBlanks[payload.fromIdx];
+                                nextBlanks[payload.fromIdx] = temp;
+                            } else {
+                                nextBlanks[bIdx] = payload?.text || raw;
+                            }
+                            session.userAnswers[q.id] = nextBlanks;
+                            const nextEmpty = nextBlanks.findIndex(v => !v);
+                            activeMatchSlotIdx = nextEmpty >= 0 ? nextEmpty : bIdx;
+                            renderQuestionPalette();
+                            renderCurrentQuestion();
+                        };
+                        dropZone.onclick = () => {
+                            if (isSubmittedInstant) return;
+                            if (val) {
+                                const nextBlanks = [...blanks];
+                                nextBlanks[bIdx] = null;
+                                session.userAnswers[q.id] = nextBlanks;
+                                activeMatchSlotIdx = bIdx;
+                                renderQuestionPalette();
+                                renderCurrentQuestion();
+                            } else if (activeDragToken) {
+                                let tokenText = activeDragToken;
+                                try {
+                                    const parsed = JSON.parse(activeDragToken);
+                                    tokenText = parsed.text || activeDragToken;
+                                } catch (_) {}
+                                const nextBlanks = [...blanks];
+                                nextBlanks[bIdx] = tokenText;
+                                session.userAnswers[q.id] = nextBlanks;
+                                activeDragToken = null;
+                                const nextEmpty = nextBlanks.findIndex(v => !v);
+                                activeMatchSlotIdx = nextEmpty >= 0 ? nextEmpty : bIdx;
+                                renderQuestionPalette();
+                                renderCurrentQuestion();
+                            } else {
+                                activeMatchSlotIdx = bIdx;
+                                renderCurrentQuestion();
+                            }
+                        };
+
+                        tdRight.appendChild(dropZone);
+                        tr.appendChild(tdLeft);
+                        tr.appendChild(tdRight);
+                        tbody.appendChild(tr);
+                    });
+
+                    table.appendChild(tbody);
+                    tableWrap.appendChild(table);
+                    optContainer.appendChild(tableWrap);
+
+                    if (hasWordBank) {
+                        dragBankContainer.classList.remove('hidden');
+                        const chipsEl = document.getElementById('qDragBankChips');
+                        chipsEl.innerHTML = '';
+
+                        const usedCounts = {};
+                        blanks.forEach(v => { if (v) usedCounts[v] = (usedCounts[v] || 0) + 1; });
+
+                        const remainingItems = [];
+                        dCfg.bank.forEach(word => {
+                            if (usedCounts[word] && usedCounts[word] > 0) usedCounts[word] -= 1;
+                            else remainingItems.push(word);
+                        });
+
+                        if (remainingItems.length === 0) {
+                            const doneNote = document.createElement('span');
+                            doneNote.className = 'text-xs font-semibold text-misty-500 py-1';
+                            doneNote.textContent = '所有選項皆已放入上方格子（點選上方格子可退回修改）。';
+                            chipsEl.appendChild(doneNote);
+                        } else {
+                            remainingItems.forEach(word => {
+                                const chip = document.createElement('button');
+                                chip.type = 'button';
+                                chip.draggable = !isSubmittedInstant;
+                                chip.disabled = isSubmittedInstant;
+                                const isPicked = activeDragToken === word;
+                                chip.className = `px-3.5 py-2 rounded-xl border-2 text-xs sm:text-sm font-bold transition shadow-xs ${
+                                    isPicked
+                                        ? 'bg-misty-700 text-white border-misty-700 shadow-sm'
+                                        : 'bg-white hover:bg-misty-50 text-misty-900 border-misty-300 hover:border-misty-600 cursor-grab active:cursor-grabbing'
+                                }`;
+                                chip.textContent = word;
+                                chip.ondragstart = (e) => {
+                                    activeDragToken = word;
+                                    if (e.dataTransfer) e.dataTransfer.setData('text/plain', word);
+                                };
+                                chip.onclick = () => {
+                                    if (isSubmittedInstant) return;
+                                    const nextBlanks = [...blanks];
+                                    const targetIdx = (activeMatchSlotIdx !== null && activeMatchSlotIdx >= 0 && activeMatchSlotIdx < totalBlanks && !nextBlanks[activeMatchSlotIdx])
+                                        ? activeMatchSlotIdx
+                                        : nextBlanks.findIndex(v => !v);
+                                    if (targetIdx >= 0) {
+                                        nextBlanks[targetIdx] = word;
+                                        session.userAnswers[q.id] = nextBlanks;
+                                        activeDragToken = null;
+                                        const nextEmpty = nextBlanks.findIndex(v => !v);
+                                        activeMatchSlotIdx = nextEmpty >= 0 ? nextEmpty : targetIdx;
+                                        renderQuestionPalette();
+                                        renderCurrentQuestion();
+                                    }
+                                };
+                                chipsEl.appendChild(chip);
+                            });
+                        }
+                    }
+                } else if (q.template) {
+                    const blanks = Array.isArray(session.userAnswers[q.id]) ? session.userAnswers[q.id] : [];
+                    const parts = q.template.split(/(\[BLANK_\d+\])/g);
+                    const sentenceBox = document.createElement('div');
+                    sentenceBox.className = 'p-4 sm:p-5 rounded-2xl bg-white/90 border border-misty-200 text-sm sm:text-base leading-loose text-misty-900';
+
+                    let blankIdx = 0;
+                    parts.forEach(part => {
+                        const match = part.match(/^\[BLANK_(\d+)\]$/);
+                        if (match) {
+                            const bIdx = blankIdx++;
+                            const val = blanks[bIdx];
+                            const expectedVal = dCfg.correctOrder[bIdx] || '';
+                            const isBlankOk = isSubmittedInstant && String(val ?? '').trim().toLowerCase() === String(expectedVal).trim().toLowerCase();
+                            const isBlankErr = isSubmittedInstant && !isBlankOk;
+
+                            if (hasWordBank) {
+                                const slot = document.createElement('button');
+                                slot.type = 'button';
+                                slot.draggable = !isSubmittedInstant && !!val;
+                                slot.className = `inline-flex items-center px-3.5 py-1 mx-1 rounded-xl border-2 text-xs sm:text-sm font-bold align-baseline transition ${
+                                    isBlankOk
+                                        ? 'border-emerald-500 bg-emerald-50 text-emerald-900'
+                                        : (isBlankErr
+                                            ? 'border-rose-500 bg-rose-50 text-rose-900'
+                                            : (val
+                                                ? 'border-misty-600 bg-misty-100 text-misty-900 cursor-grab'
+                                                : 'border-dashed border-rose-400 bg-rose-50/40 text-rose-500'))
+                                }`;
+                                slot.textContent = val || `空格 ${bIdx + 1}`;
+                                slot.disabled = isSubmittedInstant;
+                                slot.ondragstart = (e) => {
+                                    if (!val || isSubmittedInstant) return;
+                                    activeDragToken = JSON.stringify({ source: 'slot', fromIdx: bIdx, text: val });
+                                    if (e.dataTransfer) e.dataTransfer.setData('text/plain', activeDragToken);
+                                };
+                                slot.ondragover = (e) => e.preventDefault();
+                                slot.ondrop = (e) => {
+                                    e.preventDefault();
+                                    if (isSubmittedInstant) return;
+                                    const raw = e.dataTransfer?.getData('text/plain') || activeDragToken;
+                                    activeDragToken = null;
+                                    if (!raw) return;
+                                    let payload = null;
+                                    try { payload = JSON.parse(raw); } catch (_) { payload = { source: 'bank', text: raw }; }
+                                    const nextBlanks = [...blanks];
+                                    if (payload && payload.source === 'slot' && typeof payload.fromIdx === 'number') {
+                                        const temp = nextBlanks[bIdx];
+                                        nextBlanks[bIdx] = nextBlanks[payload.fromIdx];
+                                        nextBlanks[payload.fromIdx] = temp;
+                                    } else {
+                                        nextBlanks[bIdx] = payload?.text || raw;
+                                    }
+                                    session.userAnswers[q.id] = nextBlanks;
+                                    renderQuestionPalette();
+                                    renderCurrentQuestion();
+                                };
+                                slot.onclick = () => {
+                                    if (val) {
+                                        const nextBlanks = [...blanks];
+                                        nextBlanks[bIdx] = null;
+                                        session.userAnswers[q.id] = nextBlanks;
+                                        renderQuestionPalette();
+                                        renderCurrentQuestion();
+                                    } else if (activeDragToken) {
+                                        let tokenText = activeDragToken;
+                                        try {
+                                            const parsed = JSON.parse(activeDragToken);
+                                            tokenText = parsed.text || activeDragToken;
+                                        } catch (_) {}
+                                        const nextBlanks = [...blanks];
+                                        nextBlanks[bIdx] = tokenText;
+                                        session.userAnswers[q.id] = nextBlanks;
+                                        activeDragToken = null;
+                                        renderQuestionPalette();
+                                        renderCurrentQuestion();
+                                    }
+                                };
+                                sentenceBox.appendChild(slot);
+                            } else {
+                                const inputEl = document.createElement('input');
+                                inputEl.type = 'text';
+                                inputEl.placeholder = `請輸入空格 ${bIdx + 1}`;
+                                inputEl.value = val || '';
+                                inputEl.disabled = isSubmittedInstant;
+                                inputEl.className = `inline-block px-3 py-1 mx-1 rounded-xl border-2 text-xs sm:text-sm font-bold align-baseline w-40 sm:w-48 outline-none transition ${
+                                    isBlankOk
+                                        ? 'border-emerald-500 bg-emerald-50 text-emerald-900'
+                                        : (isBlankErr
+                                            ? 'border-rose-500 bg-rose-50 text-rose-900'
+                                            : 'border-misty-400 bg-misty-50 focus:border-misty-700 focus:bg-white text-misty-900')
+                                }`;
+                                inputEl.oninput = (e) => {
+                                    const nextBlanks = [...blanks];
+                                    nextBlanks[bIdx] = e.target.value;
+                                    session.userAnswers[q.id] = nextBlanks;
+                                    renderQuestionPalette();
+                                };
+                                sentenceBox.appendChild(inputEl);
+                            }
+                        } else {
+                            sentenceBox.appendChild(document.createTextNode(part));
+                        }
+                    });
+                    optContainer.appendChild(sentenceBox);
+
+                    if (hasWordBank) {
+                        dragBankContainer.classList.remove('hidden');
+                        const chipsEl = document.getElementById('qDragBankChips');
+                        chipsEl.innerHTML = '';
+                        const usedCounts = {};
+                        blanks.forEach(v => { if (v) usedCounts[v] = (usedCounts[v] || 0) + 1; });
+                        const remainingItems = [];
+                        dCfg.bank.forEach(word => {
+                            if (usedCounts[word] && usedCounts[word] > 0) usedCounts[word] -= 1;
+                            else remainingItems.push(word);
+                        });
+                        if (remainingItems.length === 0) {
+                            const doneNote = document.createElement('span');
+                            doneNote.className = 'text-xs font-semibold text-misty-500 py-1';
+                            doneNote.textContent = '所有詞彙皆已填入空格（點選空格可退回詞彙）。';
+                            chipsEl.appendChild(doneNote);
+                        } else {
+                            remainingItems.forEach(word => {
+                                const chip = document.createElement('button');
+                                chip.type = 'button';
+                                chip.draggable = !isSubmittedInstant;
+                                chip.disabled = isSubmittedInstant;
+                                const isPicked = activeDragToken === word;
+                                chip.className = `px-3.5 py-1.5 rounded-xl border-2 text-xs sm:text-sm font-bold transition ${
+                                    isPicked
+                                        ? 'bg-misty-700 text-white border-misty-700 shadow-sm'
+                                        : 'bg-white hover:bg-misty-100 text-misty-800 border-misty-300 cursor-grab'
+                                }`;
+                                chip.textContent = word;
+                                chip.ondragstart = (e) => {
+                                    activeDragToken = word;
+                                    if (e.dataTransfer) e.dataTransfer.setData('text/plain', word);
+                                };
+                                chip.onclick = () => {
+                                    if (activeDragToken === word) {
+                                        activeDragToken = null;
+                                        renderCurrentQuestion();
+                                        return;
+                                    }
+                                    const emptySlot = blanks.findIndex(v => v === null || v === '');
+                                    if (emptySlot >= 0) {
+                                        const nextBlanks = [...blanks];
+                                        nextBlanks[emptySlot] = word;
+                                        session.userAnswers[q.id] = nextBlanks;
+                                        activeDragToken = null;
+                                        renderQuestionPalette();
+                                        renderCurrentQuestion();
+                                    } else {
+                                        activeDragToken = word;
+                                        renderCurrentQuestion();
+                                    }
+                                };
+                                chipsEl.appendChild(chip);
+                            });
+                        }
+                    }
+                }
+            } else if (cType === 'order') {
+                const dCfg = getDragConfig(q);
+                if (dCfg.correctOrder.length === 0) {
+                    const emptyBox = document.createElement('div');
+                    emptyBox.className = 'p-4 rounded-2xl bg-amber-50/90 border border-amber-200 text-xs sm:text-sm text-amber-900 font-semibold';
+                    emptyBox.textContent = '此題原始題庫未提供排序項目，您可參考下方解析查看標準順序。';
+                    optContainer.appendChild(emptyBox);
+                } else {
+                    const currentList = Array.isArray(session.userAnswers[q.id]) && session.userAnswers[q.id].length === dCfg.correctOrder.length
+                        ? [...session.userAnswers[q.id]]
+                        : seededShuffle(dCfg.correctOrder, `${q.id}_order`);
+                    session.userAnswers[q.id] = currentList;
+
+                    const headerNote = document.createElement('div');
+                    headerNote.className = 'text-xs font-bold text-misty-700 mb-2';
+                    headerNote.textContent = `${dCfg.prompt}（可直接拖曳卡片或使用 ↑ / ↓ 調整順序）`;
+                    optContainer.appendChild(headerNote);
+
+                    let draggedIdx = null;
+                    currentList.forEach((itemText, idx) => {
+                        const isPosRight = isSubmittedInstant && itemText === dCfg.correctOrder[idx];
+                        const isPosWrong = isSubmittedInstant && itemText !== dCfg.correctOrder[idx];
+
+                        const row = document.createElement('div');
+                        row.draggable = !isSubmittedInstant;
+                        row.className = `p-3.5 rounded-2xl border-2 flex items-center justify-between gap-3 transition ${
+                            isPosRight
+                                ? 'border-emerald-500 bg-emerald-50/90 text-emerald-950'
+                                : (isPosWrong
+                                    ? 'border-rose-400 bg-rose-50/90 text-rose-950'
+                                    : 'border-misty-200 bg-white/90 hover:border-misty-400 text-misty-900')
+                        }`;
+
+                        row.ondragstart = (e) => {
+                            draggedIdx = idx;
+                            activeDragToken = String(idx);
+                            if (e.dataTransfer) e.dataTransfer.setData('text/plain', String(idx));
+                        };
+                        row.ondragover = (e) => e.preventDefault();
+                        row.ondrop = (e) => {
+                            e.preventDefault();
+                            if (isSubmittedInstant) return;
+                            const rawFrom = draggedIdx !== null ? draggedIdx : parseInt(e.dataTransfer?.getData('text/plain') || activeDragToken || '-1', 10);
+                            draggedIdx = null;
+                            activeDragToken = null;
+                            if (Number.isNaN(rawFrom) || rawFrom < 0 || rawFrom >= currentList.length || rawFrom === idx) return;
+                            const nextList = [...currentList];
+                            const [moved] = nextList.splice(rawFrom, 1);
+                            nextList.splice(idx, 0, moved);
+                            session.userAnswers[q.id] = nextList;
+                            renderQuestionPalette();
+                            renderCurrentQuestion();
+                        };
+
+                        const leftPart = document.createElement('div');
+                        leftPart.className = 'flex items-start gap-3 flex-1 min-w-0';
+                        leftPart.innerHTML = `
+                            <span class="w-7 h-7 rounded-xl bg-misty-100 border border-misty-300 text-misty-800 text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                            <span class="text-xs sm:text-sm font-semibold leading-relaxed break-words">${itemText}</span>
+                        `;
+
+                        const moveBtns = document.createElement('div');
+                        moveBtns.className = 'flex items-center gap-1 shrink-0';
+
+                        const upBtn = document.createElement('button');
+                        upBtn.type = 'button';
+                        upBtn.disabled = isSubmittedInstant || idx === 0;
+                        upBtn.className = 'w-8 h-8 rounded-xl border border-misty-200 bg-misty-50 hover:bg-misty-200 disabled:opacity-35 text-xs font-extrabold text-misty-800 transition';
+                        upBtn.textContent = '↑';
+                        upBtn.onclick = () => {
+                            if (idx <= 0) return;
+                            const nextList = [...currentList];
+                            [nextList[idx - 1], nextList[idx]] = [nextList[idx], nextList[idx - 1]];
+                            session.userAnswers[q.id] = nextList;
+                            renderQuestionPalette();
+                            renderCurrentQuestion();
+                        };
+
+                        const downBtn = document.createElement('button');
+                        downBtn.type = 'button';
+                        downBtn.disabled = isSubmittedInstant || idx === currentList.length - 1;
+                        downBtn.className = 'w-8 h-8 rounded-xl border border-misty-200 bg-misty-50 hover:bg-misty-200 disabled:opacity-35 text-xs font-extrabold text-misty-800 transition';
+                        downBtn.textContent = '↓';
+                        downBtn.onclick = () => {
+                            if (idx >= currentList.length - 1) return;
+                            const nextList = [...currentList];
+                            [nextList[idx], nextList[idx + 1]] = [nextList[idx + 1], nextList[idx]];
+                            session.userAnswers[q.id] = nextList;
+                            renderQuestionPalette();
+                            renderCurrentQuestion();
+                        };
+
+                        moveBtns.appendChild(upBtn);
+                        moveBtns.appendChild(downBtn);
+
+                        row.appendChild(leftPart);
+                        row.appendChild(moveBtns);
+                        optContainer.appendChild(row);
+                    });
+                }
+            }
+
+            // 解析區塊與按鈕狀態
+            const expBox = document.getElementById('qExplanationBox');
+            const expHeader = document.getElementById('qExplanationHeader');
+            const expBody = document.getElementById('qExplanationBody');
+            const btnConfirm = document.getElementById('btnConfirmAnswer');
+
+            if (session.examStyle === 'instant') {
+                btnConfirm.classList.remove('hidden');
+                if (isSubmittedInstant) {
+                    const ok = evaluateQuestion(q);
+                    expBox.classList.remove('hidden');
+                    expBox.className = ok
+                        ? 'mt-6 p-4 sm:p-5 rounded-2xl border bg-emerald-50/90 border-emerald-300'
+                        : 'mt-6 p-4 sm:p-5 rounded-2xl border bg-rose-50/90 border-rose-300';
+                    expHeader.className = ok
+                        ? 'text-sm font-extrabold mb-1.5 text-emerald-800'
+                        : 'text-sm font-extrabold mb-1.5 text-rose-800';
+                    expHeader.textContent = ok ? '✓ 作答正確！標準解析如下：' : '✕ 作答有誤，已為您納入錯題本，解析如下：';
+                    expBody.textContent = q.explanation || '無提供解析。';
+                    btnConfirm.disabled = true;
+                    btnConfirm.classList.add('opacity-50');
+                } else {
+                    expBox.classList.add('hidden');
+                    btnConfirm.disabled = false;
+                    btnConfirm.classList.remove('opacity-50');
+                }
+            } else {
+                btnConfirm.classList.add('hidden');
+                expBox.classList.add('hidden');
+            }
+
+            document.getElementById('btnPrevQuestion').disabled = session.currentIdx === 0;
+            document.getElementById('btnNextQuestion').textContent =
+                session.currentIdx === total - 1 ? '完成並查看成績 →' : '下一題 →';
+
+            renderQuestionPalette();
+        }
+
+        function submitCurrentAnswer() {
+            const q = session.questions[session.currentIdx];
+            if (!isQuestionAnswered(q)) {
+                showToast('請先選擇或填入答案後再確認作答。', 'warn');
+                return;
+            }
+            session.submittedMap[q.id] = true;
+            const correct = evaluateQuestion(q);
+            if (!correct) {
+                if (!mistakeIds.includes(q.id)) {
+                    mistakeIds.push(q.id);
+                    saveMistakesToStorage();
+                }
+            }
+            renderCurrentQuestion();
+        }
+
+        function toggleCurrentBookmark() {
+            const q = session.questions[session.currentIdx];
+            const idx = mistakeIds.indexOf(q.id);
+            if (idx >= 0) {
+                mistakeIds.splice(idx, 1);
+                showToast('已從錯題本移除此題。', 'info');
+            } else {
+                mistakeIds.push(q.id);
+                showToast('已將此題加入錯題本。', 'info');
+            }
+            saveMistakesToStorage();
+            renderCurrentQuestion();
+        }
+
+        function clearAllFillSlots() {
+            const q = session.questions[session.currentIdx];
+            if (!q) return;
+            const cur = Array.isArray(session.userAnswers[q.id]) ? session.userAnswers[q.id] : [];
+            session.userAnswers[q.id] = Array(cur.length).fill(null);
+            activeMatchSlotIdx = 0;
+            activeDragToken = null;
+            renderQuestionPalette();
+            renderCurrentQuestion();
+        }
+
+        function prevQuestion() {
+            if (session.currentIdx > 0) {
+                session.currentIdx -= 1;
+                renderCurrentQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (session.currentIdx < session.questions.length - 1) {
+                session.currentIdx += 1;
+                renderCurrentQuestion();
+            } else {
+                finishQuizSession();
+            }
+        }
+
+        // =========================================================
+        // 交卷結算與結果檢討
+        // =========================================================
+        function finishQuizSession() {
+            clearInterval(session.timerInterval);
+            const total = session.questions.length;
+            let correctCnt = 0;
+            const wrongQuestions = [];
+
+            session.questions.forEach(q => {
+                const ok = evaluateQuestion(q);
+                if (ok) {
+                    correctCnt += 1;
+                } else {
+                    wrongQuestions.push(q);
+                    if (!mistakeIds.includes(q.id)) {
+                        mistakeIds.push(q.id);
+                    }
+                }
+            });
+
+            saveMistakesToStorage();
+            const accuracy = total > 0 ? Math.round((correctCnt / total) * 100) : 0;
+            quizHistory.push(accuracy);
+            saveHistoryToStorage();
+
+            const mins = String(Math.floor(session.secondsElapsed / 60)).padStart(2, '0');
+            const secs = String(session.secondsElapsed % 60).padStart(2, '0');
+
+            document.getElementById('resAccuracyText').textContent = `${accuracy}%`;
+            document.getElementById('resSummarySubtext').textContent =
+                `答對 ${correctCnt} / ${total} 題・作答耗時 ${mins}:${secs}・本次錯題 ${wrongQuestions.length} 題`;
+
+            const reviewList = document.getElementById('resultReviewList');
+            reviewList.innerHTML = '';
+
+            session.questions.forEach((q, idx) => {
+                const ok = evaluateQuestion(q);
+                const cType = getCanonicalType(q);
+                const card = document.createElement('div');
+                card.className = `glass-card rounded-2xl p-5 border-2 ${ok ? 'border-emerald-200/90' : 'border-rose-200/90'}`;
+
+                const revNormOpts = normalizeOptionList(q.options || []);
+                const revStdIndices = normalizeAnswerIndices(q.answer, revNormOpts, cType);
+                let userAnsText = '未作答';
+                const uAns = session.userAnswers[q.id];
+                if (cType === 'single' && typeof uAns === 'number') {
+                    userAnsText = formatOptionLabelText(revNormOpts[uAns], uAns);
+                } else if (cType === 'multiple' && Array.isArray(uAns) && uAns.length > 0) {
+                    userAnsText = uAns.map(i => formatOptionLabelText(revNormOpts[i], i)).join('；');
+                } else if ((cType === 'fill' || cType === 'order') && Array.isArray(uAns)) {
+                    const labelPrefix = cType === 'fill' ? '空格' : '順序';
+                    userAnsText = uAns.map((v, i) => `${labelPrefix}${i + 1}: ${v || '未填'}`).join(' / ');
+                }
+
+                let stdAnsText = '';
+                if (cType === 'single' && revStdIndices.length > 0) {
+                    stdAnsText = formatOptionLabelText(revNormOpts[revStdIndices[0]], revStdIndices[0]);
+                } else if (cType === 'multiple' && revStdIndices.length > 0) {
+                    stdAnsText = revStdIndices.map(i => formatOptionLabelText(revNormOpts[i], i)).join('；');
+                } else if (cType === 'fill' || cType === 'order') {
+                    const dCfg = getDragConfig(q);
+                    const targetArr = dCfg.correctOrder.length > 0 ? dCfg.correctOrder : (Array.isArray(q.answer) ? q.answer : []);
+                    const labelPrefix = cType === 'fill' ? '空格' : '順序';
+                    stdAnsText = targetArr.length > 0
+                        ? targetArr.map((v, i) => `${labelPrefix}${i + 1}: ${v}`).join(' / ')
+                        : '請參考下方解析';
+                }
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <span class="text-xs font-extrabold text-misty-700">第 ${idx + 1} 題（原題號 #${q.origNo || idx + 1}・${q.clause || ''}）</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${ok ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                            ${ok ? '✓ 正確' : '✕ 錯誤'}
+                        </span>
+                    </div>
+                    <p class="text-sm font-bold text-misty-900 mb-3 whitespace-pre-line">${q.stem}</p>
+                    <div class="text-xs space-y-1 bg-white/80 rounded-xl p-3 border border-misty-200/70">
+                        <div><span class="font-bold text-misty-700">您的作答：</span><span class="${ok ? 'text-emerald-800 font-semibold' : 'text-rose-800 font-semibold'}">${userAnsText}</span></div>
+                        <div><span class="font-bold text-misty-700">標準答案：</span><span class="text-misty-900 font-semibold">${stdAnsText}</span></div>
+                        <div class="pt-1 text-misty-700 leading-relaxed"><span class="font-bold text-misty-800">解析：</span>${q.explanation || '無提供解析。'}</div>
+                    </div>
+                `;
+                reviewList.appendChild(card);
+            });
+
+            document.getElementById('viewQuiz').classList.add('hidden');
+            document.getElementById('viewSetup').classList.add('hidden');
+            document.getElementById('viewResult').classList.remove('hidden');
+            document.getElementById('btnHeaderHome').classList.remove('hidden');
+            document.getElementById('btnTopQuickQuiz').classList.remove('hidden');
+            document.getElementById('btnBannerEnterQuiz').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function practiceWrongQuestions() {
+            const wrongList = session.questions.filter(q => !evaluateQuestion(q));
+            if (wrongList.length === 0) {
+                showToast('本次測驗全數答對，沒有錯題需要重練！', 'info');
+                return;
+            }
+            startQuizSession(wrongList, '本次錯題重練');
+        }
+    </script>
+</body>
+</html>
